@@ -1,84 +1,63 @@
 #include "MyGRAPHICS_surface.h"
+#include <assert.h>
 #include <stddef.h>
-#include <stdbool.h>
 
-/*********************************
-  AI: Surface Version of Methods
-*********************************/
-void surf_op_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color) {
-	MyGRAPHICS_target_surface_t *surface = &target->target_data.surface;
-	
-    if ( x < 0 || y < 0 || x >= (int32_t)surface->width || y >= (int32_t)surface->height ) return;
+void surf_op_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color)
+{
+    assert(target != NULL);
+    MyGRAPHICS_target_surface_t *surface = &target->target_data.surface;
+    assert(surface->buffer != NULL);
+    assert(x >= 0 && y >= 0 && (uint16_t)x < target->width && (uint16_t)y < target->height);
 
-    surface->buffer[(size_t)y * (size_t)surface->stride + (size_t)x] = color;
+    surface->buffer[(size_t)(uint16_t)y * surface->stride + (size_t)(uint16_t)x] = color;
 }
 
-void surf_op_draw_rect(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t w, uint16_t h, uint16_t color) {
+void surf_op_draw_rect(MyGRAPHICS_target_t target, int32_t x, int32_t y,
+                       uint16_t w, uint16_t h, uint16_t color)
+{
+    assert(target != NULL);
     MyGRAPHICS_target_surface_t *surface = &target->target_data.surface;
+    assert(surface->buffer != NULL && w > 0u && h > 0u);
+    assert(x >= 0 && y >= 0 && (uint32_t)x + w <= target->width && (uint32_t)y + h <= target->height);
 
-	int64_t x_end;
-    int64_t y_end;
-    int32_t x0, y0, x1, y1;
-    int32_t row, col;
+    uint16_t ux = (uint16_t)x;
+    uint16_t uy = (uint16_t)y;
+    uint16_t *dst = &surface->buffer[(size_t)uy * surface->stride + ux];
 
-    if ( w == 0u || h == 0u ) return;
-
-    x_end = (int64_t)x + (int64_t)w;
-    y_end = (int64_t)y + (int64_t)h;
-
-    x0 = (x < 0) ? 0 : x;
-    y0 = (y < 0) ? 0 : y;
-    x1 = (x_end > (int64_t)surface->width) ? (int32_t)surface->width : (int32_t)x_end;
-    y1 = (y_end > (int64_t)surface->height) ? (int32_t)surface->height : (int32_t)y_end;
-
-    if ( x0 >= x1 || y0 >= y1 ) return;
-
-    for (row = y0; row < y1; row++) {
-        uint16_t *row_ptr = &surface->buffer[(size_t)row * (size_t)surface->stride];
-        for (col = x0; col < x1; col++) {
-            row_ptr[col] = color;
+    for (uint16_t row = 0u; row < h; row++)
+    {
+        for (uint16_t col = 0u; col < w; col++)
+        {
+            dst[col] = color;
         }
+        dst += surface->stride;
     }
 }
 
 void surf_op_draw_sprite(MyGRAPHICS_target_t target, int32_t x, int32_t y,
-                         uint16_t w, uint16_t h, const uint16_t *buffer, int32_t stride) {
+                         uint16_t w, uint16_t h, const uint16_t *buffer, uint16_t stride)
+{
+    assert(target != NULL && buffer != NULL && w > 0u && h > 0u);
     MyGRAPHICS_target_surface_t *surface = &target->target_data.surface;
-		
-	int64_t x_end;
-    int64_t y_end;
-    int32_t x0, y0, x1, y1;
-    int32_t copy_w, copy_h;
-    int32_t src_x, src_y;
-    int32_t row, col;
+    assert(surface->buffer != NULL);
+    assert(x >= 0 && y >= 0 && (uint32_t)x + w <= target->width && (uint32_t)y + h <= target->height);
 
-    if ( buffer == NULL || w == 0u || h == 0u || stride == 0 ) return;
+    const uint16_t *src = buffer;
+    uint16_t *dst = &surface->buffer[(size_t)(uint16_t)y * surface->stride + (uint16_t)x];
 
-    x_end = (int64_t)x + (int64_t)w;
-    y_end = (int64_t)y + (int64_t)h;
-
-    x0 = (x < 0) ? 0 : x;
-    y0 = (y < 0) ? 0 : y;
-    x1 = (x_end > (int64_t)surface->width) ? (int32_t)surface->width : (int32_t)x_end;
-    y1 = (y_end > (int64_t)surface->height) ? (int32_t)surface->height : (int32_t)y_end;
-
-    if ( x0 >= x1 || y0 >= y1 ) return;
-
-    copy_w = x1 - x0;
-    copy_h = y1 - y0;
-    src_x = x0 - x;
-    src_y = y0 - y;
-
-    for (row = 0; row < copy_h; row++) {
-        const uint16_t *src_row = &buffer[(size_t)(src_y + row) * (size_t)stride];
-        uint16_t *dst_row = &surface->buffer[(size_t)(y0 + row) * (size_t)surface->stride];
-
-        for (col = 0; col < copy_w; col++) {
-            uint16_t color = src_row[src_x + col];
-            if ( color != MYGRAPHICS_TRANSPARENT ) {
-                dst_row[x0 + col] = color;
+    for (uint16_t row = 0u; row < h; row++)
+    {
+        for (uint16_t col = 0u; col < w; col++)
+        {
+            uint16_t color = src[col];
+#ifdef MYGRAPHICS_TRANSPARENT
+            if (color != MYGRAPHICS_TRANSPARENT)
+#endif
+            {
+                dst[col] = color;
             }
         }
+        src += stride;
+        dst += surface->stride;
     }
-
 }

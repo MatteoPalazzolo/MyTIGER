@@ -34,20 +34,20 @@ typedef struct ctx_target *MyGRAPHICS_target_t;
 
 /* lifecycle */
 MyGRAPHICS_target_t MyGRAPHICS_target_acquire_lcd(void);
-MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t width, uint16_t height, int32_t stride);
+
+MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t width, uint16_t height, uint16_t stride);
+
 void MyGRAPHICS_release_target(MyGRAPHICS_target_t target); /* valido per entrambe */
 
 /* metodi */
 void MyGRAPHICS_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color);
+
 void MyGRAPHICS_draw_rect(MyGRAPHICS_target_t target, int32_t x, int32_t y,
                           uint16_t w, uint16_t h, uint16_t color);
 void MyGRAPHICS_draw_sprite(MyGRAPHICS_target_t target, int32_t x, int32_t y,
-                            uint16_t w, uint16_t h, const uint16_t *buffer, int32_t stride);
-
+                            uint16_t w, uint16_t h, const uint16_t *buffer, uint16_t stride);
 void MyGRAPHICS_draw_line(MyGRAPHICS_target_t target, int32_t x0, int32_t y0,
                           int32_t x1, int32_t y1, uint16_t color);
-
-/* todo */
 void MyGRAPHICS_draw_surface(MyGRAPHICS_target_t dst, MyGRAPHICS_target_t src, int32_t x, int32_t y);
-// MyGRAPHICS_clear // fill del buffer / schermo con un colore
 
+void MyGRAPHICS_clear(MyGRAPHICS_target_t target, uint16_t color);

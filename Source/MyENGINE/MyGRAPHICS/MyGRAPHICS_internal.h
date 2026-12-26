@@ -4,14 +4,12 @@
 typedef struct {
 	void (*draw_point) (MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color);
 	void (*draw_rect)  (MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t w, uint16_t h, uint16_t color);
-	void (*draw_sprite)(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t w, uint16_t h, const uint16_t *buffer, int32_t stride);
+	void (*draw_sprite)(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t w, uint16_t h, const uint16_t *buffer, uint16_t stride);
 } MyGRAPHICS_ops_t;
 
 typedef struct {
 	uint16_t *buffer;
-    uint16_t  width;
-    uint16_t  height;
-    int32_t   stride;
+    uint16_t  stride;
 } MyGRAPHICS_target_surface_t;
 
 typedef struct {
@@ -29,6 +27,8 @@ struct ctx_target {
 		MyGRAPHICS_target_surface_t surface;
 		MyGRAPHICS_target_lcd_t		lcd;
 	} target_data;
+    uint16_t  width;
+    uint16_t  height;
 	const MyGRAPHICS_ops_t *ops;
 	bool is_use;
 };

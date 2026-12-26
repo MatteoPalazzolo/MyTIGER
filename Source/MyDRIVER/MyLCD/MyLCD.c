@@ -400,16 +400,6 @@ void MyLCD_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h,
 #endif
 }
 
-uint16_t MyLCD_get_width(void)
-{
-    return (uint16_t)MYLCD_SCREEN_WIDTH;
-}
-
-uint16_t MyLCD_get_height(void)
-{
-    return (uint16_t)MYLCD_SCREEN_HEIGHT;
-}
-
 /*********************************************************************************************************
       END FILE
 *********************************************************************************************************/
