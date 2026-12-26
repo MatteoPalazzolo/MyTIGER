@@ -1,10 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
 <Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="project_projx.xsd">
-
   <SchemaVersion>2.1</SchemaVersion>
-
   <Header>### uVision Project, (C) Keil Software</Header>
-
   <Targets>
     <Target>
       <TargetName>LandTiger_LPC1768 (release)</TargetName>
@@ -506,26 +503,6 @@
           <GroupName>MyDRIVER/MyLCD</GroupName>
           <Files>
             <File>
-              <FileName>AsciiLib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\AsciiLib.c</FilePath>
-            </File>
-            <File>
-              <FileName>AsciiLib.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\AsciiLib.h</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_old.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\MyGRAPHICS_old.c</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_old.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\MyGRAPHICS_old.h</FilePath>
-            </File>
-            <File>
               <FileName>MyLCD.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\MyDRIVER\MyLCD\MyLCD.c</FilePath>
@@ -730,6 +707,16 @@
         <Group>
           <GroupName>MyENGINE/MyGRAPHICS</GroupName>
           <Files>
+            <File>
+              <FileName>AsciiLib.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\AsciiLib.c</FilePath>
+            </File>
+            <File>
+              <FileName>AsciiLib.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\AsciiLib.h</FilePath>
+            </File>
             <File>
               <FileName>MyGRAPHICS_internal.h</FileName>
               <FileType>5</FileType>
@@ -1364,26 +1351,6 @@
           <GroupName>MyDRIVER/MyLCD</GroupName>
           <Files>
             <File>
-              <FileName>AsciiLib.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\AsciiLib.c</FilePath>
-            </File>
-            <File>
-              <FileName>AsciiLib.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\AsciiLib.h</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_old.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\MyGRAPHICS_old.c</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_old.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\Source\MyDRIVER\MyLCD\MyGRAPHICS_old.h</FilePath>
-            </File>
-            <File>
               <FileName>MyLCD.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\MyDRIVER\MyLCD\MyLCD.c</FilePath>
@@ -1589,6 +1556,16 @@
           <GroupName>MyENGINE/MyGRAPHICS</GroupName>
           <Files>
             <File>
+              <FileName>AsciiLib.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\AsciiLib.c</FilePath>
+            </File>
+            <File>
+              <FileName>AsciiLib.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\AsciiLib.h</FilePath>
+            </File>
+            <File>
               <FileName>MyGRAPHICS_internal.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_internal.h</FilePath>
@@ -1723,13 +1700,11 @@
       </Groups>
     </Target>
   </Targets>
-
   <RTE>
-    <apis/>
-    <components/>
-    <files/>
+    <apis />
+    <components />
+    <files />
   </RTE>
-
   <LayerInfo>
     <Layers>
       <Layer>
@@ -1738,5 +1713,4 @@
       </Layer>
     </Layers>
   </LayerInfo>
-
 </Project>

@@ -49,5 +49,5 @@ void MyGRAPHICS_draw_line(MyGRAPHICS_target_t target, int32_t x0, int32_t y0,
 
 /* todo */
 void MyGRAPHICS_draw_surface(MyGRAPHICS_target_t dst, MyGRAPHICS_target_t src, int32_t x, int32_t y);
-
+// MyGRAPHICS_clear // fill del buffer / schermo con un colore
 

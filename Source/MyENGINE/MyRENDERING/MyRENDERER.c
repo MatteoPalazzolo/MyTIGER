@@ -5,11 +5,12 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "MyOBJECT_internal.h"
+#include "MyLCD.h"
 
 //py: __import__("math").gcd(320,240) == 80 => 40 is good
 
-#define SCREEN_WIDTH  240
-#define SCREEN_HEIGHT 320
+#define SCREEN_WIDTH  MYLCD_SCREEN_WIDTH
+#define SCREEN_HEIGHT MYLCD_SCREEN_HEIGHT
 
 #define CELL_SIZE 40
 #define CELL_COLS (SCREEN_WIDTH /CELL_SIZE)
@@ -53,7 +54,7 @@ static void demo_full_screen_redraw() {
 
 }*/
 
-uint16_t cell_buffer[CELL_NUMS] = {0};
+uint16_t cell_buffer[SCREEN_WIDTH * SCREEN_HEIGHT] = {0};
 
 // static const uint16_t object_pool_len = MYOBJECT_MAX_OBJECTS;
 static struct ctx_object *object_pool = NULL;

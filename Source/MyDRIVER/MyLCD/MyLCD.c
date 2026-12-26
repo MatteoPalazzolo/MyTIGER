@@ -1,27 +1,9 @@
 #include "MyLCD.h" 
 #include "LPC17xx.h"
-#include "AsciiLib.h"
 #include "MySYSTICK.h"
-// #include "MyGRAPHICS.h" /* TODO: would rather not include upper layers */
+#include <assert.h>
 
-#define DISP_ORIENTATION  0  /* angle 0 or 90 */ 
-
-#if  ( DISP_ORIENTATION == 90 ) || ( DISP_ORIENTATION == 270 )
-
-#define  MAX_X  320
-#define  MAX_Y  240   
-
-#elif  ( DISP_ORIENTATION == 0 ) || ( DISP_ORIENTATION == 180 )
-
-#define  MAX_X  240
-#define  MAX_Y  320   
-
-#endif
-
-/* Private variables ---------------------------------------------------------*/
 static uint8_t MyLCD_Code;
-
-/* Private define ------------------------------------------------------------*/
 
 /* LCD Interface */
 #define PIN_EN		(1 << 19)
@@ -50,20 +32,16 @@ static uint8_t MyLCD_Code;
 #define  LGDP4531   7  /* 0x4531 */
 #define  SPFD5408B  8  /* 0x5408 */
 #define  R61505U    9  /* 0x1505 0x0505 */
-#define  HX8346A		10 /* 0x0046 */  
+#define  HX8346A	10 /* 0x0046 */  
 #define  HX8347D    11 /* 0x0047 */
 #define  HX8347A    12 /* 0x0047 */	
 #define  LGDP4535   13 /* 0x4535 */  
 #define  SSD2119    14 /* 3.5 LCD 0x9919 */
 
-/*******************************************************************************
-* Function Name  : Lcd_Configuration
-* Description    : Configures LCD Control lines
-* Input          : None
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
+/*********************************
+  Static
+*********************************/
+
 static void MyLCD_Configuration(void)
 {
 	/* Configure the LCD Control pins */
@@ -74,14 +52,6 @@ static void MyLCD_Configuration(void)
 	LPC_GPIO0->FIOSET    = 0x03f80000;
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_Send
-* Description    : LCDд����
-* Input          : - byte: byte to be sent
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) void MyLCD_Send (uint16_t byte) 
 {
 	LPC_GPIO2->FIODIR |= 0xFF;          /* P2.0...P2.7 Output */
@@ -93,15 +63,6 @@ static __attribute__((always_inline)) void MyLCD_Send (uint16_t byte)
 	LPC_GPIO2->FIOPIN =  byte >> 8;     /* Write D8..D15 */
 }
 
-/*******************************************************************************
-* Function Name  : wait_delay
-* Description    : Delay Time
-* Input          : - nCount: Delay Time
-* Output         : None
-* Return         : None
-* Return         : None
-* Attention		 : None 
-*******************************************************************************/
 static void wait_delay(volatile int count)
 {
 #ifndef SIMULATOR
@@ -111,14 +72,6 @@ static void wait_delay(volatile int count)
 #endif
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_Read
-* Description    : LCD������
-* Input          : - byte: byte to be read
-* Output         : None
-* Return         : ���ض�ȡ��������
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) uint16_t MyLCD_Read (void) 
 {
 	uint16_t value;
@@ -135,14 +88,6 @@ static __attribute__((always_inline)) uint16_t MyLCD_Read (void)
 	return  value;
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_WriteIndex
-* Description    : LCDд�Ĵ�����ַ
-* Input          : - index: �Ĵ�����ַ
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) void MyLCD_WriteIndex(uint16_t index)
 {
 	MyLCD_CS(0);
@@ -156,14 +101,6 @@ static __attribute__((always_inline)) void MyLCD_WriteIndex(uint16_t index)
 	MyLCD_CS(1);
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_WriteData
-* Description    : LCDд�Ĵ�������
-* Input          : - index: �Ĵ�������
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) void MyLCD_WriteData(uint16_t data)
 {				
 	MyLCD_CS(0);
@@ -175,14 +112,6 @@ static __attribute__((always_inline)) void MyLCD_WriteData(uint16_t data)
 	MyLCD_CS(1);
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_ReadData
-* Description    : ��ȡ����������
-* Input          : None
-* Output         : None
-* Return         : ���ض�ȡ��������
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) uint16_t MyLCD_ReadData(void)
 { 
 	uint16_t value;
@@ -199,15 +128,6 @@ static __attribute__((always_inline)) uint16_t MyLCD_ReadData(void)
 	return value;
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_WriteReg
-* Description    : Writes to the selected LCD register.
-* Input          : - MyLCD_Reg: address of the selected register.
-*                  - MyLCD_RegValue: value to write to the selected register.
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) void MyLCD_WriteReg(uint16_t MyLCD_Reg,uint16_t MyLCD_RegValue)
 { 
 	/* Write 16-bit Index, then Write Reg */  
@@ -216,14 +136,6 @@ static __attribute__((always_inline)) void MyLCD_WriteReg(uint16_t MyLCD_Reg,uin
 	MyLCD_WriteData(MyLCD_RegValue);  
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_WriteReg
-* Description    : Reads the selected LCD Register.
-* Input          : None
-* Output         : None
-* Return         : LCD Register Value.
-* Attention		 : None
-*******************************************************************************/
 static __attribute__((always_inline)) uint16_t MyLCD_ReadReg(uint16_t MyLCD_Reg)
 {
 	uint16_t MyLCD_RAM;
@@ -235,28 +147,8 @@ static __attribute__((always_inline)) uint16_t MyLCD_ReadReg(uint16_t MyLCD_Reg)
 	return MyLCD_RAM;
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_SetCursor
-* Description    : Sets the cursor position.
-* Input          : - Xpos: specifies the X position.
-*                  - Ypos: specifies the Y position. 
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
 static void MyLCD_SetCursor(uint16_t Xpos,uint16_t Ypos)
 {
-    #if  ( DISP_ORIENTATION == 90 ) || ( DISP_ORIENTATION == 270 )
-	
- 	uint16_t temp = Xpos;
-
-			 Xpos = Ypos;
-			 Ypos = ( MAX_X - 1 ) - temp;  
-
-	#elif  ( DISP_ORIENTATION == 0 ) || ( DISP_ORIENTATION == 180 )
-		
-	#endif
-
   switch( MyLCD_Code )
   {
      default:		 /* 0x9320 0x9325 0x9328 0x9331 0x5408 0x1505 0x0505 0x7783 0x4531 0x4535 */
@@ -295,14 +187,11 @@ static void lcd_init_wait_ms(MySYSTICK_handle_t *handle, uint32_t ms)
 #endif
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_Initializtion
-* Description    : Initialize TFT Controller.
-* Input          : None
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
+
+/*********************************
+  Public
+*********************************/
+
 void MyLCD_init(void)
 {
 	uint16_t DeviceCode;
@@ -311,7 +200,7 @@ void MyLCD_init(void)
 	
 	MySYSTICK_handle_t *systick_handle = MySYSTICK_get_handle();
 	lcd_init_wait_ms(systick_handle, 100);
-	DeviceCode = MyLCD_ReadReg(0x0000);		/* ��ȡ��ID	*/	
+	DeviceCode = MyLCD_ReadReg(0x0000);
 	
 	if( DeviceCode == 0x9325 || DeviceCode == 0x9328 )	
 	{
@@ -380,515 +269,145 @@ void MyLCD_init(void)
 		/* display on sequence */    
 		MyLCD_WriteReg(0x0007,0x0133);
 		
-		MyLCD_WriteReg(0x0020,0x0000);  /* ����ַ0 */                                                          
-		MyLCD_WriteReg(0x0021,0x0000);  /* ����ַ0 */     
+		MyLCD_WriteReg(0x0020,0x0000);                                                          
+		MyLCD_WriteReg(0x0021,0x0000);
 	}
 
     lcd_init_wait_ms(systick_handle, 50);	
 }
 
-/*******************************************************************************
-* Function Name  : MyLCD_Clear
-* Description    : ����Ļ����ָ������ɫ��������������� 0xffff
-* Input          : - Color: Screen Color
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
-void MyLCD_Clear(uint16_t Color)
-{
-	uint32_t index;
-	
-	if( MyLCD_Code == HX8347D || MyLCD_Code == HX8347A )
-	{
-		MyLCD_WriteReg(0x02,0x00);                                                  
-		MyLCD_WriteReg(0x03,0x00);  
-		                
-		MyLCD_WriteReg(0x04,0x00);                           
-		MyLCD_WriteReg(0x05,0xEF);  
-		                 
-		MyLCD_WriteReg(0x06,0x00);                           
-		MyLCD_WriteReg(0x07,0x00);    
-		               
-		MyLCD_WriteReg(0x08,0x01);                           
-		MyLCD_WriteReg(0x09,0x3F);     
-	}
-	else
-	{	
-		MyLCD_SetCursor(0,0); 
-	}	
-
-	MyLCD_WriteIndex(0x0022);
-	for( index = 0; index < MAX_X * MAX_Y; index++ )
-	{
-		MyLCD_WriteData(Color);
-	}
-}
-
-void MyLCD_Clear_HH(uint16_t Color1, uint16_t Color2)
-{
-	uint32_t index;
-	
-	if( MyLCD_Code == HX8347D || MyLCD_Code == HX8347A )
-	{
-		MyLCD_WriteReg(0x02,0x00);                                                  
-		MyLCD_WriteReg(0x03,0x00);  
-		                
-		MyLCD_WriteReg(0x04,0x00);                           
-		MyLCD_WriteReg(0x05,0xEF);  
-		                 
-		MyLCD_WriteReg(0x06,0x00);                           
-		MyLCD_WriteReg(0x07,0x00);    
-		               
-		MyLCD_WriteReg(0x08,0x01);                           
-		MyLCD_WriteReg(0x09,0x3F);     
-	}
-	else
-	{	
-		MyLCD_SetCursor(0,0); 
-	}	
-
-	MyLCD_WriteIndex(0x0022);
-	for( index = 0; index < MAX_X * MAX_Y/2; index++ )
-	{
-		MyLCD_WriteData(Color1);
-	}
-	for( index = 0; index < MAX_X * MAX_Y/2; index++ )
-	{
-		MyLCD_WriteData(Color2);
-	}
-}
-
-
-/******************************************************************************
-* Function Name  : MyLCD_BGR2RGB
-* Description    : RRRRRGGGGGGBBBBB ��Ϊ BBBBBGGGGGGRRRRR ��ʽ
-* Input          : - color: BRG ��ɫֵ  
-* Output         : None
-* Return         : RGB ��ɫֵ
-* Attention		 : �ڲ���������
-*******************************************************************************/
-static uint16_t MyLCD_BGR2RGB(uint16_t color)
-{
-	uint16_t  r, g, b, rgb;
-	
-	b = ( color>>0 )  & 0x1f;
-	g = ( color>>5 )  & 0x3f;
-	r = ( color>>11 ) & 0x1f;
-	
-	rgb =  (b<<11) + (g<<5) + (r<<0);
-	
-	return( rgb );
-}
-
-/******************************************************************************
-* Function Name  : MyLCD_GetPoint
-* Description    : ��ȡָ���������ɫֵ
-* Input          : - Xpos: Row Coordinate
-*                  - Xpos: Line Coordinate 
-* Output         : None
-* Return         : Screen Color
-* Attention		 : None
-*******************************************************************************/
-uint16_t MyLCD_GetPoint(uint16_t Xpos,uint16_t Ypos)
-{
-	uint16_t dummy;
-	
-	MyLCD_SetCursor(Xpos,Ypos);
-	MyLCD_WriteIndex(0x0022);  
-	
-	switch( MyLCD_Code )
-	{
-		case ST7781:
-		case LGDP4531:
-		case LGDP4535:
-		case SSD1289:
-		case SSD1298:
-             dummy = MyLCD_ReadData();   /* Empty read */
-             dummy = MyLCD_ReadData(); 	
- 		     return  dummy;	      
-	    case HX8347A:
-	    case HX8347D:
-             {
-		        uint8_t red,green,blue;
-				
-				dummy = MyLCD_ReadData();   /* Empty read */
-
-		        red = MyLCD_ReadData() >> 3; 
-                green = MyLCD_ReadData() >> 2; 
-                blue = MyLCD_ReadData() >> 3; 
-                dummy = (uint16_t) ( ( red<<11 ) | ( green << 5 ) | blue ); 
-		     }	
-	         return  dummy;
-
-        default:	/* 0x9320 0x9325 0x9328 0x9331 0x5408 0x1505 0x0505 0x9919 */
-             dummy = MyLCD_ReadData();   /* Empty read */
-             dummy = MyLCD_ReadData(); 	
- 		     return  MyLCD_BGR2RGB( dummy );
-	}
-}
-
-/******************************************************************************
-* Function Name  : MyLCD_draw_point
-* Description    : ��ָ�����껭��
-* Input          : - Xpos: Row Coordinate
-*                  - Ypos: Line Coordinate 
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
-void MyLCD_draw_point(int32_t x, int32_t y, uint16_t color)
-{
-	if( x >= MAX_X || y >= MAX_Y ) return;
-	MyLCD_SetCursor(x, y);
-	MyLCD_WriteReg(0x0022, color);
-}
-
-/******************************************************************************
-* Function Name  : MyLCD_PutChar
-* Description    : ��Lcd��������λ����ʾһ���ַ�
-* Input          : 	- Xpos: ˮƽ���� 
-*                  	- Ypos: ��ֱ����  
-*				   					- ASCI: ��ʾ���ַ�
-*				   					- charColor: �ַ���ɫ   
-*				   					- bkColor: ������ɫ 
-* Output         : None
-* Return         : None
-* Attention		 : None
-*******************************************************************************/
-void MyLCD_PutChar(uint16_t Xpos, uint16_t Ypos, char ASCI,
-                 uint16_t charColor, uint16_t bkColor)
-{
-    uint16_t i, j;
-    uint8_t buffer[16], tmp_char;
-
-    GetASCIICode(buffer, (uint8_t)ASCI);
-
-    for (i = 0u; i < 16u; i++)
-    {
-        if ((uint32_t)Ypos + i >= MAX_Y)
-        {
-            break;
-        }
-
-        tmp_char = buffer[i];
-
-        for (j = 0u; j < 8u; j++)
-        {
-            if ((uint32_t)Xpos + j >= MAX_X)
-            {
-                break;
-            }
-
-            if (((tmp_char >> (7u - j)) & 0x01u) == 0x01u)
-            {
-#ifdef MYGRAPHICS_TRANSPARENT
-                if (charColor == MYGRAPHICS_TRANSPARENT)
-                {
-                    continue;
-                }
-#endif
-                MyLCD_draw_point((uint16_t)(Xpos + j), (uint16_t)(Ypos + i), charColor);
-            }
-            else
-            {
-#ifdef MYGRAPHICS_TRANSPARENT
-                if (bkColor == MYGRAPHICS_TRANSPARENT)
-                {
-                    continue;
-                }
-#endif
-                MyLCD_draw_point((uint16_t)(Xpos + j), (uint16_t)(Ypos + i), bkColor);
-            }
-        }
-    }
-}
-
-/******************************************************************************
-* Function Name  : MyLCD_DrawLine
-* Description    : Bresenham's line algorithm
-* Input          : 	- x1: A��������
-*                  	- y1: A�������� 
-*				   					- x2: B��������
-*				   					- y2: B�������� 
-*				   					- color: ����ɫ
-* Output         : None
-* Return         : None
-* Attention		 	 : None
-*******************************************************************************/	 
-void MyLCD_DrawLine(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t color)
-{
-#ifdef MYGRAPHICS_TRANSPARENT
-		if (color == MYGRAPHICS_TRANSPARENT) return;
-#endif
-	
-    short dx, dy;
-    short temp;
-
-    if (x0 > x1)
-    {
-        temp = x1;
-        x1 = x0;
-        x0 = temp;
-    }
-    if (y0 > y1)
-    {
-        temp = y1;
-        y1 = y0;
-        y0 = temp;
-    }
-
-    dx = x1 - x0;
-    dy = y1 - y0;
-
-    /* Linea verticale */
-    if (dx == 0)
-    {
-        do
-        {
-            MyLCD_draw_point(x0, y0, color);
-            y0++;
-        } while (y1 >= y0);
-        return;
-    }
-
-    /* Linea orizzontale */
-    if (dy == 0)
-    {
-        uint16_t count = x1 - x0 + 1;
-        MyLCD_SetCursor(x0, y0);
-        MyLCD_WriteIndex(0x0022);
-        while (count--)
-        {
-            MyLCD_WriteData(color);
-        }
-        return;
-    }
-
-    /* Algoritmo di Bresenham */
-    if (dx > dy)
-    {
-        temp = 2 * dy - dx;
-        while (x0 != x1)
-        {
-            MyLCD_draw_point(x0, y0, color);
-            x0++;
-            if (temp > 0)
-            {
-                y0++;
-                temp += 2 * dy - 2 * dx;
-            }
-            else
-            {
-                temp += 2 * dy;
-            }
-        }
-        MyLCD_draw_point(x0, y0, color);
-    }
-    else
-    {
-        temp = 2 * dx - dy;
-        while (y0 != y1)
-        {
-            MyLCD_draw_point(x0, y0, color);
-            y0++;
-            if (temp > 0)
-            {
-                x0++;
-                temp += 2 * dy - 2 * dx;
-            }
-            else
-            {
-                temp += 2 * dy;
-            }
-        }
-        MyLCD_draw_point(x0, y0, color);
-    }
-}
-
-/******************************************************************************
-* MySTUFF (Ignora DISP_ORIENTATION)
-*******************************************************************************/
-
+/* SIMULATOR workaround: Keil/emulatore non modella l'auto-incremento di
+ * SetWindow (0x50-0x53 / 0x44-0x46); sul chip reale usiamo window + burst
+ * in GRAM, nel simulatore riposizioniamo il cursore riga per riga. */
 #ifndef SIMULATOR
 static void MyLCD_SetWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1)
 {
-    if (x1 >= MAX_X) x1 = MAX_X - 1;
-    if (y1 >= MAX_Y) y1 = MAX_Y - 1;
-    if (x0 > x1 || y0 > y1) return;
+    assert(x0 <= x1 && y0 <= y1);
+    assert(x1 < MYLCD_SCREEN_WIDTH && y1 < MYLCD_SCREEN_HEIGHT);
 
     if (MyLCD_Code == HX8347D || MyLCD_Code == HX8347A)
     {
-        MyLCD_WriteReg(0x02, x0 >> 8);
-        MyLCD_WriteReg(0x03, x0 & 0xFF);
-        MyLCD_WriteReg(0x04, x1 >> 8);
-        MyLCD_WriteReg(0x05, x1 & 0xFF);
-        MyLCD_WriteReg(0x06, y0 >> 8);
-        MyLCD_WriteReg(0x07, y0 & 0xFF);
-        MyLCD_WriteReg(0x08, y1 >> 8);
-        MyLCD_WriteReg(0x09, y1 & 0xFF);
+        MyLCD_WriteReg(0x02u, x0 >> 8);
+        MyLCD_WriteReg(0x03u, x0 & 0xFFu);
+        MyLCD_WriteReg(0x04u, x1 >> 8);
+        MyLCD_WriteReg(0x05u, x1 & 0xFFu);
+        MyLCD_WriteReg(0x06u, y0 >> 8);
+        MyLCD_WriteReg(0x07u, y0 & 0xFFu);
+        MyLCD_WriteReg(0x08u, y1 >> 8);
+        MyLCD_WriteReg(0x09u, y1 & 0xFFu);
     }
     else if (MyLCD_Code == SSD1289 || MyLCD_Code == SSD1298)
     {
-        MyLCD_WriteReg(0x0044, (x1 << 8) | x0);
-        MyLCD_WriteReg(0x0045, y0);
-        MyLCD_WriteReg(0x0046, y1);
+        MyLCD_WriteReg(0x0044u, (uint16_t)((x1 << 8) | x0));
+        MyLCD_WriteReg(0x0045u, y0);
+        MyLCD_WriteReg(0x0046u, y1);
     }
     else /* ILI9325, ILI9328, ILI9320, SPFD5408B, ecc. */
     {
-        MyLCD_WriteReg(0x0050, x0);
-        MyLCD_WriteReg(0x0051, x1);
-        MyLCD_WriteReg(0x0052, y0);
-        MyLCD_WriteReg(0x0053, y1);
+        MyLCD_WriteReg(0x0050u, x0);
+        MyLCD_WriteReg(0x0051u, x1);
+        MyLCD_WriteReg(0x0052u, y0);
+        MyLCD_WriteReg(0x0053u, y1);
     }
 }
 #endif
 
+void MyLCD_draw_point(int32_t x, int32_t y, uint16_t color)
+{
+    assert(x >= 0 && y >= 0 && x < MYLCD_SCREEN_WIDTH && y < MYLCD_SCREEN_HEIGHT);
+
+    MyLCD_SetCursor((uint16_t)x, (uint16_t)y);
+    MyLCD_WriteReg(0x0022, color);
+}
+
 void MyLCD_draw_rect(int32_t x, int32_t y, uint16_t w, uint16_t h, uint16_t color)
 {
+    assert(w > 0u && h > 0u);
+    assert(x >= 0 && y >= 0 && (uint32_t)x + w <= MYLCD_SCREEN_WIDTH && (uint32_t)y + h <= MYLCD_SCREEN_HEIGHT);
 
-#ifdef MYGRAPHICS_TRANSPARENT
-		if (color == MYGRAPHICS_TRANSPARENT) return;
-#endif
-	
-#ifdef SIMULATOR
-    uint16_t i, j;
-#else
-    uint32_t i, total;
-#endif
+    uint16_t ux = (uint16_t)x;
+    uint16_t uy = (uint16_t)y;
 
-    if (w == 0 || h == 0 || x >= MAX_X || y >= MAX_Y)
-    {
-        return;
-    }
-    if (w > MAX_X - x) w = MAX_X - x;
-    if (h > MAX_Y - y) h = MAX_Y - y;
-
-#ifdef SIMULATOR
-    for (j = 0; j < h; j++)
-    {
-        MyLCD_SetCursor(x, y + j);
-        MyLCD_WriteIndex(0x0022);
-        for (i = 0; i < w; i++)
-        {
-            MyLCD_WriteData(color);
-        }
-    }
-#else
-    MyLCD_SetWindow(x, y, x + w - 1, y + h - 1);
-    MyLCD_SetCursor(x, y);
+#ifndef SIMULATOR
+    /* Hardware window + burst (SIMULATOR non emula la finestra GRAM). */
+    MyLCD_SetWindow(ux, uy, ux + w - 1u, uy + h - 1u);
+    MyLCD_SetCursor(ux, uy);
     MyLCD_WriteIndex(0x0022);
 
-    total = (uint32_t)w * h;
-    for (i = 0; i < total; i++)
+    uint32_t total = (uint32_t)w * h;
+    for (uint32_t i = 0u; i < total; i++)
     {
         MyLCD_WriteData(color);
     }
 
-    if (!(x == 0 && y == 0 && w == MAX_X && h == MAX_Y))
+    if (!(ux == 0u && uy == 0u && w == MYLCD_SCREEN_WIDTH && h == MYLCD_SCREEN_HEIGHT))
     {
-        MyLCD_SetWindow(0, 0, MAX_X - 1, MAX_Y - 1);
+        MyLCD_SetWindow(0u, 0u, MYLCD_SCREEN_WIDTH - 1u, MYLCD_SCREEN_HEIGHT - 1u);
+    }
+#else
+    for (uint16_t j = 0u; j < h; j++)
+    {
+        MyLCD_SetCursor(ux, uy + j);
+        MyLCD_WriteIndex(0x0022);
+        for (uint16_t i = 0u; i < w; i++)
+        {
+            MyLCD_WriteData(color);
+        }
     }
 #endif
 }
 
-void MyLCD_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h, const uint16_t *buffer, int32_t stride)
+void MyLCD_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h,
+                       const uint16_t *buffer, uint16_t stride)
 {
-    uint16_t row, col;
-    uint8_t in_stream;
+    assert(buffer != NULL && w > 0u && h > 0u);
+    assert(x >= 0 && y >= 0 && (uint32_t)x + w <= MYLCD_SCREEN_WIDTH && (uint32_t)y + h <= MYLCD_SCREEN_HEIGHT);
 
-    if (buffer == NULL || w == 0u || h == 0u || stride < w)
-    {
-        return;
-    }
+    uint16_t ux = (uint16_t)x;
+    uint16_t uy = (uint16_t)y;
+    uint32_t ustride = (uint32_t)stride;
 
-    if (x >= MAX_X || y >= MAX_Y)
-    {
-        return;
-    }
+#ifndef SIMULATOR
+    /* Hardware window + burst (SIMULATOR non emula la finestra GRAM). */
+    MyLCD_SetWindow(ux, uy, ux + w - 1u, uy + h - 1u);
+    MyLCD_SetCursor(ux, uy);
+    MyLCD_WriteIndex(0x0022);
 
-    /* Difensivo: il chiamante dovrebbe passare coordinate gia' clippate */
-    if (w > (uint16_t)(MAX_X - x))
+    for (uint16_t row = 0u; row < h; row++)
     {
-        w = (uint16_t)(MAX_X - x);
-    }
-    if (h > (uint16_t)(MAX_Y - y))
-    {
-        h = (uint16_t)(MAX_Y - y);
-    }
-
-#ifdef SIMULATOR
-    for (row = 0u; row < h; row++)
-    {
-        const uint16_t *row_ptr = &buffer[(uint32_t)row * stride];
-        uint16_t py = (uint16_t)(y + row);
-        in_stream = 0u;
-
-        for (col = 0u; col < w; col++)
+        const uint16_t *row_ptr = &buffer[row * ustride];
+        for (uint16_t col = 0u; col < w; col++)
         {
-            uint16_t color = row_ptr[col];
-
-#ifdef MYGRAPHICS_TRANSPARENT
-            if (color == MYGRAPHICS_TRANSPARENT)
-            {
-                in_stream = 0u;
-                continue;
-            }
-#endif
-            if (!in_stream)
-            {
-                MyLCD_SetCursor((uint16_t)(x + col), py);
-                MyLCD_WriteIndex(0x0022);
-                in_stream = 1u;
-            }
-            MyLCD_WriteData(color);
+            MyLCD_WriteData(row_ptr[col]);
         }
+    }
+
+    if (!(ux == 0u && uy == 0u && w == MYLCD_SCREEN_WIDTH && h == MYLCD_SCREEN_HEIGHT))
+    {
+        MyLCD_SetWindow(0u, 0u, MYLCD_SCREEN_WIDTH - 1u, MYLCD_SCREEN_HEIGHT - 1u);
     }
 #else
-    in_stream = 0u;
-    MyLCD_SetWindow(x, y, x + w - 1u, y + h - 1u);
-
-    for (row = 0u; row < h; row++)
+    for (uint16_t row = 0u; row < h; row++)
     {
-        const uint16_t *row_ptr = &buffer[(uint32_t)row * stride];
-        uint16_t py = (uint16_t)(y + row);
-
-        for (col = 0u; col < w; col++)
+        const uint16_t *row_ptr = &buffer[row * ustride];
+        MyLCD_SetCursor(ux, uy + row);
+        MyLCD_WriteIndex(0x0022);
+        for (uint16_t col = 0u; col < w; col++)
         {
-            uint16_t color = row_ptr[col];
-
-#ifdef MYGRAPHICS_TRANSPARENT
-            if (color == MYGRAPHICS_TRANSPARENT)
-            {
-                in_stream = 0u;
-                continue;
-            }
-#endif
-            if (!in_stream)
-            {
-                MyLCD_SetCursor((uint16_t)(x + col), py);
-                MyLCD_WriteIndex(0x0022);
-                in_stream = 1u;
-            }
-            MyLCD_WriteData(color);
+            MyLCD_WriteData(row_ptr[col]);
         }
-    }
-
-    if (!(x == 0u && y == 0u && w == MAX_X && h == MAX_Y))
-    {
-        MyLCD_SetWindow(0u, 0u, MAX_X - 1u, MAX_Y - 1u);
     }
 #endif
 }
 
 uint16_t MyLCD_get_width(void)
 {
-    return (uint16_t)MAX_X;
+    return (uint16_t)MYLCD_SCREEN_WIDTH;
 }
 
 uint16_t MyLCD_get_height(void)
 {
-    return (uint16_t)MAX_Y;
+    return (uint16_t)MYLCD_SCREEN_HEIGHT;
 }
 
 /*********************************************************************************************************
