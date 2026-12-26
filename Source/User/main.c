@@ -31,9 +31,17 @@ typedef enum {
 	LAYER_PLAYER  = (1U << 0),
 } MAIN_collision_layers;
 
+static void pressed_callback() {
+	printf("pressed\n");
+}
+static void released_callback() {
+	printf("released\n");
+}
+
 int main (void) {
 
 	SystemInit();
+	#if 0
 	MyENGINE_init();
 	
 	// MySYSTICK_wait(1000, MYSYSTICK_MS_TIMESCALE);
@@ -128,6 +136,13 @@ int main (void) {
 		MyRENDERER_render();
 		__ASM("wfi");
 	}
+	#endif
+	MyBUTTON_debounce_set_global_timer(MyTIMER_get_handle(MYTIMER_ID_1), 10);
+	MyBUTTON_debounce_handle_t *handle = MyBUTTON_debounce_create(MyBUTTON_get_handle(MYBUTTON_KEY1));
 	
+	MyBUTTON_debounce_set_callback(handle, MYBUTTON_INTERRUPT_ON_PRESSED, pressed_callback);
+	MyBUTTON_debounce_set_callback(handle, MYBUTTON_INTERRUPT_ON_RELEASED, released_callback);
+	
+	while (1) {};
 }
 

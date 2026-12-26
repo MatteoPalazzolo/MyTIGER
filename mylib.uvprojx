@@ -470,6 +470,21 @@
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.h</FilePath>
             </File>
+            <File>
+              <FileName>MyBUTTON.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1307,6 +1322,21 @@
               <FileName>MyBUTTON.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.c</FilePath>
             </File>
           </Files>
         </Group>
