@@ -26,9 +26,6 @@
 #define MYGRAPHICS_COLOR_CYAN        RGB_HEX(0x00FFFFu)
 #define MYGRAPHICS_COLOR_MAGENTA     RGB_HEX(0xFF00FFu)
 
-/* Colore sentinella per trasparenza (sprite e testo/sfondo) */
-#define MYGRAPHICS_TRANSPARENT       RGB_HEX(0xFF00FFu)
-
 #define MYGRAPHICS_MAX_TARGETS 8
 typedef struct ctx_target *MyGRAPHICS_target_t;
 
@@ -39,15 +36,21 @@ MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t 
 
 void MyGRAPHICS_release_target(MyGRAPHICS_target_t target); /* valido per entrambe */
 
-/* metodi */
+/* primitives */
 void MyGRAPHICS_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color);
 
 void MyGRAPHICS_draw_rect(MyGRAPHICS_target_t target, int32_t x, int32_t y,
                           uint16_t w, uint16_t h, uint16_t color);
 void MyGRAPHICS_draw_sprite(MyGRAPHICS_target_t target, int32_t x, int32_t y,
                             uint16_t w, uint16_t h, const uint16_t *buffer, uint16_t stride);
+void MyGRAPHICS_draw_sprite_keyed(MyGRAPHICS_target_t target, int32_t x, int32_t y,
+                                  uint16_t w, uint16_t h, const uint16_t *buffer,
+                                  uint16_t stride, uint16_t key_color);
+
+/* derived */
 void MyGRAPHICS_draw_line(MyGRAPHICS_target_t target, int32_t x0, int32_t y0,
                           int32_t x1, int32_t y1, uint16_t color);
 void MyGRAPHICS_draw_surface(MyGRAPHICS_target_t dst, MyGRAPHICS_target_t src, int32_t x, int32_t y);
 
 void MyGRAPHICS_clear(MyGRAPHICS_target_t target, uint16_t color);
+

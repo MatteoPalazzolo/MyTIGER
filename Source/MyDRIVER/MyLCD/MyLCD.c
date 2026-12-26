@@ -400,6 +400,49 @@ void MyLCD_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h,
 #endif
 }
 
+void MyLCD_draw_sprite_keyed(int32_t x, int32_t y, uint16_t w, uint16_t h,
+                             const uint16_t *buffer, uint16_t stride, uint16_t key_color)
+{
+    assert(buffer != NULL && w > 0u && h > 0u);
+    assert(x >= 0 && y >= 0 && (uint32_t)x + w <= MYLCD_SCREEN_WIDTH && (uint32_t)y + h <= MYLCD_SCREEN_HEIGHT);
+
+    uint16_t ux = (uint16_t)x;
+    uint16_t uy = (uint16_t)y;
+    uint32_t ustride = (uint32_t)stride;
+
+    for (uint16_t row = 0u; row < h; row++)
+    {
+        const uint16_t *row_ptr = &buffer[(uint32_t)row * ustride];
+        uint16_t col = 0u;
+
+        while (col < w)
+        {
+            while (col < w && row_ptr[col] == key_color)
+            {
+                col++;
+            }
+            if (col >= w)
+            {
+                break;
+            }
+
+            uint16_t run_start = col;
+            while (col < w && row_ptr[col] != key_color)
+            {
+                col++;
+            }
+            uint16_t run_len = (uint16_t)(col - run_start);
+
+            MyLCD_SetCursor((uint16_t)(ux + run_start), (uint16_t)(uy + row));
+            MyLCD_WriteIndex(0x0022);
+            for (uint16_t i = 0u; i < run_len; i++)
+            {
+                MyLCD_WriteData(row_ptr[run_start + i]);
+            }
+        }
+    }
+}
+
 /*********************************************************************************************************
       END FILE
 *********************************************************************************************************/

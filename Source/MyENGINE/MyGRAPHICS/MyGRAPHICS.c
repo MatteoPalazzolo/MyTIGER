@@ -25,17 +25,26 @@ static void lcd_op_draw_sprite(MyGRAPHICS_target_t target, int32_t x, int32_t y,
     (void)target;
     MyLCD_draw_sprite(x, y, w, h, buffer, stride);
 }
+							   
+static void lcd_op_draw_sprite_keyed(MyGRAPHICS_target_t target, int32_t x, int32_t y,
+                                     uint16_t w, uint16_t h, const uint16_t *buffer,
+                                     uint16_t stride, uint16_t key_color) {
+    (void)target;
+    MyLCD_draw_sprite_keyed(x, y, w, h, buffer, stride, key_color);
+}
 
 static const MyGRAPHICS_ops_t s_lcd_ops = {
-    .draw_point  = lcd_op_draw_point,
-    .draw_rect   = lcd_op_draw_rect,
-    .draw_sprite = lcd_op_draw_sprite,
+    .draw_point  		= lcd_op_draw_point,
+    .draw_rect   		= lcd_op_draw_rect,
+    .draw_sprite 		= lcd_op_draw_sprite,
+	.draw_sprite_keyed  = lcd_op_draw_sprite_keyed,
 };
 
 static const MyGRAPHICS_ops_t s_surface_ops = {
-    .draw_point  = surf_op_draw_point,
-    .draw_rect   = surf_op_draw_rect,
-    .draw_sprite = surf_op_draw_sprite,
+    .draw_point  		= surf_op_draw_point,
+    .draw_rect   		= surf_op_draw_rect,
+    .draw_sprite 		= surf_op_draw_sprite,
+	.draw_sprite_keyed  = surf_op_draw_sprite_keyed,
 };
 
 static const MyGRAPHICS_ops_t *get_target_ops(MyGRAPHICS_target_t target) {
@@ -211,10 +220,6 @@ static bool clip_line_to_bounds(int32_t *x0, int32_t *y0,
   Public Methods
 *********************************/
 void MyGRAPHICS_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color) {
-#ifdef MYGRAPHICS_TRANSPARENT
-    if (color == MYGRAPHICS_TRANSPARENT) return;
-#endif
-
     const MyGRAPHICS_ops_t *ops = get_target_ops(target);
     if (ops == NULL || ops->draw_point == NULL) return;
 
@@ -227,10 +232,6 @@ void MyGRAPHICS_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uin
 
 void MyGRAPHICS_draw_line(MyGRAPHICS_target_t target, int32_t x0, int32_t y0,
                           int32_t x1, int32_t y1, uint16_t color) {
-#ifdef MYGRAPHICS_TRANSPARENT
-    if (color == MYGRAPHICS_TRANSPARENT) return;
-#endif
-
     const MyGRAPHICS_ops_t *ops = get_target_ops(target);
     if (ops == NULL || ops->draw_point == NULL) return;
 
@@ -277,10 +278,6 @@ void MyGRAPHICS_draw_line(MyGRAPHICS_target_t target, int32_t x0, int32_t y0,
 
 void MyGRAPHICS_draw_rect(MyGRAPHICS_target_t target, int32_t x, int32_t y,
                           uint16_t w, uint16_t h, uint16_t color) {
-#ifdef MYGRAPHICS_TRANSPARENT
-    if (color == MYGRAPHICS_TRANSPARENT) return;
-#endif
-
     const MyGRAPHICS_ops_t *ops = get_target_ops(target);
     if (ops == NULL || ops->draw_rect == NULL) return;
 
@@ -311,6 +308,27 @@ void MyGRAPHICS_draw_sprite(MyGRAPHICS_target_t target, int32_t x, int32_t y,
     const uint16_t *visible_buffer = buffer + (size_t)src_y * stride + (size_t)src_x;
 
     ops->draw_sprite(target, cx, cy, cw, ch, visible_buffer, stride);
+}
+							
+void MyGRAPHICS_draw_sprite_keyed(MyGRAPHICS_target_t target, int32_t x, int32_t y,
+                                  uint16_t w, uint16_t h, const uint16_t *buffer,
+                                  uint16_t stride, uint16_t key_color) {
+    if (buffer == NULL || w == 0u || h == 0u || stride < w) return;
+
+    const MyGRAPHICS_ops_t *ops = get_target_ops(target);
+    if (ops == NULL || ops->draw_sprite_keyed == NULL) return;
+
+    int32_t cx, cy;
+    uint16_t cw, ch;
+    if (!clip_rect_to_bounds(x, y, w, h,
+                              (int32_t)target->width, (int32_t)target->height,
+                              &cx, &cy, &cw, &ch)) return;
+
+    int32_t src_x = cx - x;
+    int32_t src_y = cy - y;
+    const uint16_t *visible_buffer = buffer + (size_t)src_y * stride + (size_t)src_x;
+
+    ops->draw_sprite_keyed(target, cx, cy, cw, ch, visible_buffer, stride, key_color);
 }
 
 void MyGRAPHICS_clear(MyGRAPHICS_target_t target, uint16_t color) {

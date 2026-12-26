@@ -745,6 +745,11 @@
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.h</FilePath>
             </File>
+            <File>
+              <FileName>MyGRAPHICS_test_suite.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1592,6 +1597,11 @@
               <FileName>MyGRAPHICS.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyGRAPHICS_test_suite.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
             </File>
           </Files>
         </Group>

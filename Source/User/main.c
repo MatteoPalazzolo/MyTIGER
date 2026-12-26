@@ -33,6 +33,8 @@ typedef enum {
 
 /* temp */ static uint16_t test_target_buffer[24*48] = {0};
 
+// extern int MyGRAPHICS_run_test_suite(void);
+
 int main (void) {
 
 	SystemInit();
@@ -80,9 +82,12 @@ int main (void) {
 	
 	// MyGRAPHICS_run_test_suite();
 	
-	MyMUSIC_init();
-	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
+	// MyMUSIC_init();
+	// MyMUSIC_play_song(&songtitle_super_mario, 2, true);
 	
+	// MyGRAPHICS_run_test_suite();
+	
+	/*
 	MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
 	MyGRAPHICS_draw_rect(lcd, 10, 10, 50, 20, MYGRAPHICS_COLOR_GREEN);
 	
@@ -90,6 +95,7 @@ int main (void) {
 	MyGRAPHICS_draw_rect(surf1, 4, 0, 20, 48, MYGRAPHICS_COLOR_RED);
 	
 	MyGRAPHICS_draw_sprite(lcd, 50, 50, 24, 48, test_target_buffer, 24);
+	*/
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material
