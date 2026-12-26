@@ -44,7 +44,7 @@ static MyBUTTON_debounce_handle_t *_MyBUTTON_debounce_init(MyBUTTON_handle_t *ha
 	debounce_handle->on_pressed_callback = NULL;
 	debounce_handle->on_released_callback = NULL;
 	
-	MyBUTTON_set_callback(handle, MYBUTTON_INTERRUPT_ON_PRESSED, _ButtonInterruptHandler);
+	MyBUTTON_set_callback(handle, MYBUTTON_INTERRUPT_WHILE_PRESSED, _ButtonInterruptHandler);
 	MyBUTTON_set_interrupt_enabled(handle, true);
 	return debounce_handle;
 }
@@ -93,4 +93,10 @@ MyLIB_err_t MyBUTTON_debounce_set_callback(MyBUTTON_debounce_handle_t *handle, M
 			break;
 	}
 	return MYLIB_OK;
+}
+
+MyBUTTON_debounce_status_t MyBUTTON_debounce_get_status(MyBUTTON_debounce_handle_t *handle) {
+	return (MyBUTTON_debounce_status_t){
+		.is_pressed = handle->pressed
+	};
 }
