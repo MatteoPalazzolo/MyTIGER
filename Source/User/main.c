@@ -31,6 +31,8 @@ typedef enum {
 	MAIN_COLLISION_LAYER_PLAYER  = (1U << 1),
 } MAIN_collision_layer_t;
 
+/* temp */ static uint16_t test_target_buffer[24*48] = {0};
+
 int main (void) {
 
 	SystemInit();
@@ -49,11 +51,11 @@ int main (void) {
 	// MySYNTH_init();
 	// MySYNTH_play_note(440, 1000);
 	
-	// LCD_init();
+	// MyLCD_init();
 	
 	// TP_Init();
 	// TouchPanel_Calibrate();
-	// LCD_Clear_HH(MYGRAPHICS_COLOR_BLACK, MYGRAPHICS_COLOR_BLUE);
+	// MyLCD_Clear_HH(MYGRAPHICS_COLOR_BLACK, MYGRAPHICS_COLOR_BLUE);
 	
 	// GUI_TextWrap(0,  10, (uint8_t *) " CAN1 --> CAN 2 ", RGB565CONVERT(0xFF,0x00,0x00), Black);			
 	// GUI_TextWrap(0, 160, (uint8_t *) " CAN2 --> CAN 1 ", Red, White);			
@@ -80,6 +82,14 @@ int main (void) {
 	
 	MyMUSIC_init();
 	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
+	
+	MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
+	MyGRAPHICS_draw_rect(lcd, 10, 10, 50, 20, MYGRAPHICS_COLOR_GREEN);
+	
+	MyGRAPHICS_target_t surf1 = MyGRAPHICS_target_create_surface(test_target_buffer, 24, 48, 24);
+	MyGRAPHICS_draw_rect(surf1, 4, 0, 20, 48, MYGRAPHICS_COLOR_RED);
+	
+	MyGRAPHICS_draw_sprite(lcd, 50, 50, 24, 48, test_target_buffer, 24);
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material

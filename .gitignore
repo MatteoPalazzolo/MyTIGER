@@ -24,3 +24,4 @@ DebugConfig/
 *.map
 *.iex
 
+git_context_dump.txt

@@ -2,6 +2,7 @@
 #include "MyRENDERER.h"
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include "MyOBJECT_internal.h"
 

@@ -99,7 +99,7 @@ static void ui_clip_line_endpoint(int32_t *x, int32_t *y,
 /* --- Wrapper primitive --- */
 
 void MyGRAPHICS_init(void) {
-	LCD_init();
+	MyLCD_init();
 }
 
 void MyGRAPHICS_draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16_t color) {
@@ -110,7 +110,7 @@ void MyGRAPHICS_draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint16
 
         if ((c0 | c1) == 0u)
         {
-            LCD_DrawLine((uint16_t)x0, (uint16_t)y0, (uint16_t)x1, (uint16_t)y1, color);
+            MyLCD_DrawLine((uint16_t)x0, (uint16_t)y0, (uint16_t)x1, (uint16_t)y1, color);
             return;
         }
         if ((c0 & c1) != 0u)
@@ -134,7 +134,7 @@ void MyGRAPHICS_draw_rect(int32_t x, int32_t y, uint16_t w, uint16_t h, uint16_t
     {
         return;
     }
-    LCD_draw_rect((uint16_t)cx, (uint16_t)cy, (uint16_t)cw, (uint16_t)ch, color);
+    MyLCD_draw_rect((uint16_t)cx, (uint16_t)cy, (uint16_t)cw, (uint16_t)ch, color);
 }
 
 void MyGRAPHICS_draw_point(int32_t x, int32_t y, uint16_t color) {
@@ -142,7 +142,7 @@ void MyGRAPHICS_draw_point(int32_t x, int32_t y, uint16_t color) {
     {
         return;
     }
-    LCD_draw_point((uint16_t)x, (uint16_t)y, color);
+    MyLCD_draw_point((uint16_t)x, (uint16_t)y, color);
 }
 
 void MyGRAPHICS_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h, const uint16_t *buffer_ptr) {
@@ -162,12 +162,12 @@ void MyGRAPHICS_draw_sprite(int32_t x, int32_t y, uint16_t w, uint16_t h, const 
     uint32_t src_y = (uint32_t)(cy - y);
     const uint16_t *visible_ptr = buffer_ptr + (size_t)src_y * w + src_x;
 
-    LCD_draw_sprite((uint16_t)cx, (uint16_t)cy, (uint16_t)cw, (uint16_t)ch,
+    MyLCD_draw_sprite((uint16_t)cx, (uint16_t)cy, (uint16_t)cw, (uint16_t)ch,
                    visible_ptr, w);
 }
 
 void MyGRAPHICS_clear_screen(uint16_t color) {
-	LCD_draw_rect(0, 0, MAX_X, MAX_Y, color);
+	MyLCD_draw_rect(0, 0, MAX_X, MAX_Y, color);
 }
 
 
@@ -221,7 +221,7 @@ static void ui_draw_char_clipped(int32_t x, int32_t y, char ch,
         x + (int32_t)MYGRAPHICS_CHAR_W <= max_x &&
         y + (int32_t)MYGRAPHICS_CHAR_H <= max_y)
     {
-        LCD_PutChar((uint16_t)x, (uint16_t)y, (uint8_t)ch, color, bkColor);
+        MyLCD_PutChar((uint16_t)x, (uint16_t)y, (uint8_t)ch, color, bkColor);
         return;
     }
 
@@ -259,14 +259,14 @@ static void ui_draw_char_clipped(int32_t x, int32_t y, char ch,
             {
                 if (color != MYGRAPHICS_TRANSPARENT)
                 {
-                    LCD_draw_point((uint16_t)px, (uint16_t)py, color);
+                    MyLCD_draw_point((uint16_t)px, (uint16_t)py, color);
                 }
             }
             else
             {
                 if (bkColor != MYGRAPHICS_TRANSPARENT)
                 {
-                    LCD_draw_point((uint16_t)px, (uint16_t)py, bkColor);
+                    MyLCD_draw_point((uint16_t)px, (uint16_t)py, bkColor);
                 }
             }
         }

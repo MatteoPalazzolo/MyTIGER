@@ -247,7 +247,7 @@ void TP_GetAdXY(int *x,int *y)
 *******************************************************************************/
 void TP_DrawPoint(uint16_t Xpos,uint16_t Ypos)
 {
-  LCD_draw_point(Xpos, Ypos, MYGRAPHICS_COLOR_RED);  
+  MyLCD_draw_point(Xpos, Ypos, MYGRAPHICS_COLOR_RED);  
 }	
 
 /*******************************************************************************
@@ -281,22 +281,22 @@ void TP_DrawPoint_Magnifier(Coordinate * display)
 *******************************************************************************/
 void DrawCross(uint16_t Xpos,uint16_t Ypos)
 {
-  LCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0xffff);
-  LCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0xffff);
-  LCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0xffff);
-  LCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0xffff);
+  MyLCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0xffff);
+  MyLCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0xffff);
+  MyLCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0xffff);
+  MyLCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0xffff);
   
-  LCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(184,158,131));
-  LCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(184,158,131));
 
-  LCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(184,158,131));
-  LCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(184,158,131));
 
-  LCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
-  LCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
 
-  LCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(184,158,131));
-  LCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(184,158,131));	  	
+  MyLCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(184,158,131));
+  MyLCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(184,158,131));	  	
 }
 
 /*******************************************************************************
@@ -310,22 +310,22 @@ void DrawCross(uint16_t Xpos,uint16_t Ypos)
 *******************************************************************************/
 void DeleteCross(uint16_t Xpos,uint16_t Ypos)
 {
-  LCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0x0000);
-  LCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0x0000);
-  LCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0x0000);
-  LCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0x0000);
+  MyLCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0x0000);
+  MyLCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0x0000);
+  MyLCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0x0000);
+  MyLCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0x0000);
   
-  LCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(0,0,0));
-  LCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(0,0,0));
 
-  LCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(0,0,0));
-  LCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(0,0,0));
 
-  LCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
-  LCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
 
-  LCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(0,0,0));
-  LCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(0,0,0));	  	
+  MyLCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(0,0,0));
+  MyLCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(0,0,0));	  	
 }
 
 /*******************************************************************************
