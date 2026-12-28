@@ -461,11 +461,6 @@
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
             <File>
-              <FileName>lib_mybutton.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
-            </File>
-            <File>
               <FileName>MyBUTTON.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.h</FilePath>
@@ -854,6 +849,21 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\User\main.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyKNOB</GroupName>
+          <Files>
+            <File>
+              <FileName>MyKNOB.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyKNOB.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1168,7 +1178,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>2</Optim>
+            <Optim>1</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>0</OneElfS>
@@ -1194,7 +1204,7 @@
               <MiscControls></MiscControls>
               <Define>SIMULATOR</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyGRAPHICS;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
+              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyGRAPHICS;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User;.\Source\MyDRIVER\MyKNOB</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1313,11 +1323,6 @@
         <Group>
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
-            <File>
-              <FileName>lib_mybutton.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
-            </File>
             <File>
               <FileName>MyBUTTON.h</FileName>
               <FileType>5</FileType>
@@ -1707,6 +1712,21 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\User\main.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyKNOB</GroupName>
+          <Files>
+            <File>
+              <FileName>MyKNOB.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyKNOB.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.h</FilePath>
             </File>
           </Files>
         </Group>
