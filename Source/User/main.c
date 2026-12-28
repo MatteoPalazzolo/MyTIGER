@@ -28,7 +28,7 @@ extern uint8_t ScaleFlag; // <- ScaleFlag needs to visible in order for the emul
 
 typedef enum {
 	MAIN_COLLISION_LAYER_WALL 	  = (1U << 0),
-	MAIN_COLLISION_LAYER_PLAYER  = (1U << 1),
+	MAIN_COLLISION_LAYER_PLAYER   = (1U << 1),
 } MAIN_collision_layer_t;
 
 /* temp */ static uint16_t test_target_buffer[24*48] = {0};
@@ -44,9 +44,8 @@ int main (void) {
 	//for (volatile uint32_t i = 0; i < 10000000; i++);
 	//printf("I guess bro\n");
 		
-	// MyMUSIC_init();
-	// MyMUSIC_play(songtitle_ode_to_joy.song, songtitle_ode_to_joy.song_len, songtitle_ode_to_joy.song_bpm*2, true);
-	// MyMUSIC_play_song(&songtitle_super_mario, 2, true);
+	MyMUSIC_init();
+	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
 	
 	// MyCOLLIDER_run_test_suite();
 	
@@ -103,7 +102,6 @@ int main (void) {
 	 * - OBJECT looks good
 	 */
 	
-	#if 0
 	MyOBJECT_handle_t player = NULL;
 	{
 		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_BLUE, 0);
@@ -144,11 +142,8 @@ int main (void) {
 		
 		MyRENDERER_render();
 		
-		__ASM("wfi");
+		// __ASM("wfi");
 	}
-	#endif
-	
-	while (1);
 	
 }
 

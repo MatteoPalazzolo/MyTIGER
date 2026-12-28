@@ -26,6 +26,8 @@
 #define MYGRAPHICS_COLOR_CYAN        RGB_HEX(0x00FFFFu)
 #define MYGRAPHICS_COLOR_MAGENTA     RGB_HEX(0xFF00FFu)
 
+typedef uint16_t MyGRAPHICS_palette_t[16];
+
 #define MYGRAPHICS_MAX_TARGETS 8
 typedef struct ctx_target *MyGRAPHICS_target_t;
 

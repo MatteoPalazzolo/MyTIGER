@@ -1,4 +1,3 @@
-#if 0
 #include "MyDRAWABLE.h"
 #include <stddef.h>
 
@@ -53,9 +52,9 @@ MyDRAWABLE_drawable_t MyDRAWABLE_create_indexed_video(
 }
 
 MyDRAWABLE_drawable_t MyDRAWABLE_create_raw_image(
-    const MyGRAPHICS_color_t   *bitstream_ptr,
-    vec2_uint16_t               native_size,
-    uint16_t                    z_index
+    const uint16_t   			*bitstream_ptr,
+    vec2_uint16_t                native_size,
+    uint16_t                     z_index
 ) {
     MyDRAWABLE_drawable_t drawable = MyDRAWABLE_make_base(
         MYDRAWABLE_COMPONENT_RAW_IMAGE,
@@ -69,7 +68,7 @@ MyDRAWABLE_drawable_t MyDRAWABLE_create_raw_image(
 }
 
 MyDRAWABLE_drawable_t MyDRAWABLE_create_raw_video(
-    const MyGRAPHICS_color_t   *bitstream_ptr,
+    const uint16_t   *bitstream_ptr,
     vec2_uint16_t               native_size,
     uint16_t                    frame_count,
     uint16_t                    z_index
@@ -85,12 +84,12 @@ MyDRAWABLE_drawable_t MyDRAWABLE_create_raw_video(
 
     return drawable;
 }
-
+/*
 MyDRAWABLE_drawable_t MyDRAWABLE_create_text(
     const char                 *text,
     MyGRAPHICS_font_t           font,
-    MyGRAPHICS_color_t          text_color,
-    MyGRAPHICS_color_t          bg_color,
+    uint16_t          text_color,
+    uint16_t          bg_color,
     MyGRAPHICS_align_h_t                   alignment_h,
     MyGRAPHICS_align_v_t                   alignment_v,
     uint16_t                    z_index
@@ -109,9 +108,9 @@ MyDRAWABLE_drawable_t MyDRAWABLE_create_text(
 
     return drawable;
 }
-
+*/
 MyDRAWABLE_drawable_t MyDRAWABLE_create_color(
-    MyGRAPHICS_color_t          color,
+    uint16_t          			color,
     uint16_t                    z_index
 ) {
     MyDRAWABLE_drawable_t drawable = MyDRAWABLE_make_base(
@@ -123,4 +122,3 @@ MyDRAWABLE_drawable_t MyDRAWABLE_create_color(
 
     return drawable;
 }
-#endif

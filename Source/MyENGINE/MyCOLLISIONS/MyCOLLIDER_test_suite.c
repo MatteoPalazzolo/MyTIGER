@@ -1,4 +1,4 @@
-#if 0
+#if 000
 #include <stdio.h>
 #include <assert.h>
 #include "MyCOLLIDER.h"

@@ -1,13 +1,15 @@
-#if 0
 #include "MyRENDERER.h"
 #include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include "MyOBJECT_internal.h"
-#include "MyLCD.h"
+#include "MySHAPE.h"
+#include "MyGRAPHICS.h"
 
 //py: __import__("math").gcd(320,240) == 80 => 40 is good
+
+#define BACKGROUND_COLOR MYGRAPHICS_COLOR_CYAN
 
 #define SCREEN_WIDTH  MYLCD_SCREEN_WIDTH
 #define SCREEN_HEIGHT MYLCD_SCREEN_HEIGHT
@@ -54,12 +56,22 @@ static void demo_full_screen_redraw() {
 
 }*/
 
-uint16_t cell_buffer[SCREEN_WIDTH * SCREEN_HEIGHT] = {0};
+static uint16_t cell_buffer[CELL_SIZE * CELL_SIZE] = { 0 }; // 3.2Kb
+static MyGRAPHICS_target_t cell_surface;
 
 // static const uint16_t object_pool_len = MYOBJECT_MAX_OBJECTS;
 static struct ctx_object *object_pool = NULL;
 void MyRENDERER_init() {
 	object_pool = MyOBJECT_get_object_pool_ptr();
+	cell_surface = MyGRAPHICS_target_create_surface(cell_buffer, CELL_SIZE, CELL_SIZE, CELL_SIZE);
+	
+	// paint all screen with background color
+	MyGRAPHICS_target_t lcd_screen = MyGRAPHICS_target_acquire_lcd();
+	MyGRAPHICS_clear(lcd_screen, BACKGROUND_COLOR);
+	MyGRAPHICS_release_target(lcd_screen);
+	
+	// paint first cell buffer with background color
+	MyGRAPHICS_clear(cell_surface, BACKGROUND_COLOR);
 }
 
 /*
@@ -144,6 +156,13 @@ static void draw_cell(MySHAPE_rect_t cell) {
 		}
 	}
 	
+	// if no object, then avoid cell redraw
+	if (ids_counter == 0) {
+		// return;
+		MyGRAPHICS_clear(cell_surface, MYGRAPHICS_COLOR_YELLOW);
+	} else
+	
+	
 	// foreach item in the buffer get the intersection and paint it in the cell
 	for (size_t i = 0; i < ids_counter; i++) {
 		struct ctx_object *obj = &object_pool[cell_ids[i]];
@@ -151,32 +170,34 @@ static void draw_cell(MySHAPE_rect_t cell) {
 		switch (obj->drawable.component_type) {
 				
 			case MYDRAWABLE_COMPONENT_RAW_IMAGE:
-			
-				// BIG PROBLEM : QUESTE PRIMITIVE VANNO SOLO SULLO SCHERMO, NON SONO FATTE PER ANDARE IN BUFFER...
-			
-				MyGRAPHICS_draw_sprite(
+				MyGRAPHICS_draw_sprite(cell_surface,
 					obj->transform.pos.x, 
 					obj->transform.pos.y,
 					obj->drawable.component.raw_image_ptr.native_size.x,
 					obj->drawable.component.raw_image_ptr.native_size.y,
-					obj->drawable.component.raw_image_ptr.bitstream_ptr);
+					obj->drawable.component.raw_image_ptr.bitstream_ptr,
+					obj->drawable.component.raw_image_ptr.native_size.x);
 				break;
 		
 			case MYDRAWABLE_COMPONENT_COLOR:
-				MyGRAPHICS_draw_rect(
-					obj->transform.pos.x, 
-					obj->transform.pos.y,
+				MyGRAPHICS_draw_rect(cell_surface,
+					obj->transform.pos.x - cell.pos.x, 
+					obj->transform.pos.y - cell.pos.y,
 					obj->transform.size.x,
 					obj->transform.size.y,
 					obj->drawable.component.color);
 				break;
 	
-			default: break;
+			default: printf("Drawable Component not yet implemented!"); break;
 		
 		}		
 		
-	
 	}
+	
+	MyGRAPHICS_target_t lcd_screen = MyGRAPHICS_target_acquire_lcd();
+	MyGRAPHICS_draw_surface(lcd_screen, cell_surface, cell.pos.x, cell.pos.y);
+	MyGRAPHICS_release_target(lcd_screen);
+	MyGRAPHICS_clear(cell_surface, BACKGROUND_COLOR);
 	
 }
 
@@ -198,4 +219,3 @@ void MyRENDERER_render(void) {
 	}
     
 }
-#endif
