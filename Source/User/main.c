@@ -1,6 +1,7 @@
 #include "LPC17xx.h"
 #include <stdio.h>
 #include <assert.h>
+#include "MyTIME.h"
 
 int fputc(int ch, FILE *f) {
     (void)f;
@@ -77,7 +78,7 @@ int main (void) {
 	// MyTIMER_set_match(MyTIMER_T1, MyTIMER_MR0, 2000 /*  2s */, MyTIMER_MODE_INT | MyTIMER_MODE_RESET | MyTIMER_MODE_STOP, commit_world);
 	
 	// UI_RunTestSuite();
-	
+	#if 0
 	MyMUSIC_init();
 	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
 	
@@ -128,6 +129,13 @@ int main (void) {
 		MyRENDERER_render();
 		__ASM("wfi");
 	}
-	
+	#endif
+	MyTIME_init();
+	MySYSTICK_handle_t *systick = MySYSTICK_get_handle();
+	while (1) {
+		printf("time: %i, deltatime: %i\n", MyTIME_get_time(), MyTIME_get_delta_time());
+		MySYSTICK_wait(systick, 10, MYLIB_MILLISECONDS);
+		MyTIME_sync_handler();
+	}
 }
 
