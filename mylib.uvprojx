@@ -842,6 +842,21 @@
             </File>
           </Files>
         </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyDMA</GroupName>
+          <Files>
+            <File>
+              <FileName>MyDMA.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyDMA\MyDMA.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyDMA.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyDMA\MyDMA.h</FilePath>
+            </File>
+          </Files>
+        </Group>
       </Groups>
     </Target>
     <Target>
@@ -1179,7 +1194,7 @@
               <MiscControls></MiscControls>
               <Define>SIMULATOR</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyGRAPHICS;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
+              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyGRAPHICS;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User;.\Source\MyDRIVER\MyDMA</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1677,6 +1692,21 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\User\main.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyDMA</GroupName>
+          <Files>
+            <File>
+              <FileName>MyDMA.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyDMA\MyDMA.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyDMA.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyDMA\MyDMA.h</FilePath>
             </File>
           </Files>
         </Group>
