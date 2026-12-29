@@ -34,7 +34,7 @@ typedef enum {
 int main (void) {
 
 	SystemInit();
-	MyENGINE_init();
+	// MyENGINE_init();
 	
 	// MySYSTICK_wait(1000, MYSYSTICK_MS_TIMESCALE);
 	//for (volatile uint32_t i = 0; i < 10000000; i++);
@@ -79,14 +79,14 @@ int main (void) {
 	// UI_RunTestSuite();
 	
 	MyMUSIC_init();
-	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
+	MyMUSIC_play_song(&songtitle_super_mario, 1, true);
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material
 	 * - COLLISIONS feels like a collision
 	 * - OBJECT looks good
 	 */
-	 
+	/*
 	MyOBJECT_handle_t player = NULL;
 	{
 		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_BLUE, 0);
@@ -128,6 +128,7 @@ int main (void) {
 		MyRENDERER_render();
 		__ASM("wfi");
 	}
-	
+	*/
+	while (1) {__NOP();};
 }
 

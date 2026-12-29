@@ -700,6 +700,21 @@
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyAUDIO\MySYNTH.h</FilePath>
             </File>
+            <File>
+              <FileName>MyAUDIO.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyAUDIO_waves.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO_waves.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyAUDIO_waves.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO_waves.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1552,6 +1567,21 @@
               <FileName>MySYNTH.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyAUDIO\MySYNTH.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyAUDIO.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyAUDIO_waves.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO_waves.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyAUDIO_waves.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyAUDIO\MyAUDIO_waves.c</FilePath>
             </File>
           </Files>
         </Group>
