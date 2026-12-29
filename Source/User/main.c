@@ -1,6 +1,7 @@
 #include "LPC17xx.h"
 #include <stdio.h>
 #include <assert.h>
+#include "MyTOUCH.h"
 
 int fputc(int ch, FILE *f) {
     (void)f;
@@ -77,7 +78,7 @@ int main (void) {
 	// MyTIMER_set_match(MyTIMER_T1, MyTIMER_MR0, 2000 /*  2s */, MyTIMER_MODE_INT | MyTIMER_MODE_RESET | MyTIMER_MODE_STOP, commit_world);
 	
 	// UI_RunTestSuite();
-	
+	#if 0
 	MyMUSIC_init();
 	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
 	
@@ -128,6 +129,13 @@ int main (void) {
 		MyRENDERER_render();
 		__ASM("wfi");
 	}
-	
+	#endif
+	MyTOUCH_handle_t *touch_handle = MyTOUCH_get_handle();
+	while (1) {
+		if (MyTOUCH_is_pressed(touch_handle)) {
+			vec2_uint16_t press_vec = MyTOUCH_get_screen_coordinate(touch_handle);
+			printf("(%i, %i)\n", press_vec.x, press_vec.y);
+		}
+	}
 }
 
