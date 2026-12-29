@@ -2,15 +2,8 @@
 #include "MyCOMMON.h"
 #include <stdbool.h>
 
-#ifdef SIMULATOR
-    /* 8000U = 2x fewer ISRs than hardware (drop to 4000U for 4x fewer) */
-    #define MYAUDIO_TARGET_SAMPLE_RATE_HZ        8000U
-    #define MYAUDIO_RIT_SAMPLE_PERIOD_MULTIPLIER 2U
-#else
-    #define MYAUDIO_TARGET_SAMPLE_RATE_HZ        16000U
-	#define MYAUDIO_RIT_SAMPLE_PERIOD_MULTIPLIER 1U
-    /* Keep your existing hardware MYAUDIO_RIT_SAMPLE_PERIOD_MULTIPLIER */
-#endif
+#define MYAUDIO_TARGET_SAMPLE_RATE_HZ        16000U
+#define MYAUDIO_RIT_SAMPLE_PERIOD_MULTIPLIER 1U
 
 #define MYAUDIO_SAMPLES_SIZE 256
 
