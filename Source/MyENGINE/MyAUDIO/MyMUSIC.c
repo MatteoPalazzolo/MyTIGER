@@ -85,7 +85,7 @@ void MyMUSIC_init(void) {
 	}
 	MyAUDIO_init(MYAUDIO_USE_RIT);
 	channel = MyAUDIO_get_channel_handle(MYAUDIO_CHANNEL_0);
-	MyAUDIO_set_channel_samples(channel, (MyAUDIO_samples_buffer_t *)&MyAUDIO_sine_wave_samples);
+	MyAUDIO_set_channel_samples(channel, (MyAUDIO_samples_buffer_t *)&MyAUDIO_triangle_wave_samples);
 
 	timer = MyTIMER_get_handle(MYTIMER_ID_0);
 	NVIC_SetPriority(TIMER0_IRQn, 2U); /* lower than RIT (priority 0) */

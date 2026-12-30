@@ -1,6 +1,7 @@
 #include "LPC17xx.h"
 #include <stdio.h>
 #include <assert.h>
+#include "MyBUTTON.h"
 
 int fputc(int ch, FILE *f) {
     (void)f;
@@ -79,7 +80,9 @@ int main (void) {
 	// UI_RunTestSuite();
 	
 	MyMUSIC_init();
-	MyMUSIC_play_song(&songtitle_super_mario, 1, true);
+	MyMUSIC_play_song(&songtitle_jinglebells, 4, true);
+	
+	
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material
