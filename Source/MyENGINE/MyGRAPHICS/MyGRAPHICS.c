@@ -2,6 +2,7 @@
 #include "MyLCD.h"
 #include "MyGRAPHICS_surface.h"
 #include <assert.h>
+#include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -64,7 +65,7 @@ static const MyGRAPHICS_ops_t *get_target_ops(MyGRAPHICS_target_t target) {
 static struct ctx_target targets_buffer[MYGRAPHICS_MAX_TARGETS] = {
     (struct ctx_target){
         .target_type = MYGRAPHICS_TARGET_LCD,
-        .target_data = { .lcd = (MyGRAPHICS_target_lcd_t){0} },
+        .target_data.lcd = {0},
         .width  = MYLCD_SCREEN_WIDTH,
         .height = MYLCD_SCREEN_HEIGHT,
         .ops    = &s_lcd_ops,
@@ -73,14 +74,20 @@ static struct ctx_target targets_buffer[MYGRAPHICS_MAX_TARGETS] = {
     {0}
 };
 
-static bool s_screen_is_init = false;
-
 MyGRAPHICS_target_t MyGRAPHICS_target_acquire_lcd(void) {
-    if (!s_screen_is_init) {
+    if (targets_buffer[0].target_data.lcd.is_locked) {
+		printf("[ERROR] Trying to acquire lcd screen while locked.\n");
+		return NULL;
+	}
+	targets_buffer[0].target_data.lcd.is_locked = true;
+	
+	if (!targets_buffer[0].target_data.lcd.is_init) {
         MyLCD_init();
-        s_screen_is_init = true;
+        targets_buffer[0].target_data.lcd.is_init = true;
     }
-    return &targets_buffer[0];
+	
+	return &targets_buffer[0];
+	
 }
 
 MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t width,
@@ -105,18 +112,28 @@ MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t 
     }
     return NULL;
 }
-
-void MyGRAPHICS_release_target(MyGRAPHICS_target_t target) {
+													 
+void MyGRAPHICS_target_release(MyGRAPHICS_target_t *targetptr) {
+    if (targetptr == NULL) return;
+    MyGRAPHICS_target_t target = *targetptr;
     if (target == NULL || !target->is_use) return;
+
     switch (target->target_type) {
         case MYGRAPHICS_TARGET_LCD:
-            break; /* no-op: risorsa hardware permanente */
+            if (!target->target_data.lcd.is_locked) {
+                printf("[WARNING] Trying to release lcd screen while NOT locked.\n");
+            }
+            target->target_data.lcd.is_locked = false;
+            break;
         case MYGRAPHICS_TARGET_SURFACE:
             target->is_use = false;
             break;
         default:
             break;
     }
+    
+	*targetptr = NULL; /* set ptr to NULL to avoid use after free */
+	
 }
 
 /*********************************

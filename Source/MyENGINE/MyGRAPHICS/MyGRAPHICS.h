@@ -36,7 +36,7 @@ MyGRAPHICS_target_t MyGRAPHICS_target_acquire_lcd(void);
 
 MyGRAPHICS_target_t MyGRAPHICS_target_create_surface(uint16_t *buffer, uint16_t width, uint16_t height, uint16_t stride);
 
-void MyGRAPHICS_release_target(MyGRAPHICS_target_t target); /* valido per entrambe */
+void MyGRAPHICS_target_release(MyGRAPHICS_target_t *target); /* valido per entrambe */
 
 /* primitives */
 void MyGRAPHICS_draw_point(MyGRAPHICS_target_t target, int32_t x, int32_t y, uint16_t color);

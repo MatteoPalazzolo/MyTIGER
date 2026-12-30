@@ -14,7 +14,8 @@ typedef struct {
 } MyGRAPHICS_target_surface_t;
 
 typedef struct {
-	uint8_t   no_data;
+	bool   	  is_init;
+	bool   	  is_locked;
 } MyGRAPHICS_target_lcd_t;
 
 typedef enum {

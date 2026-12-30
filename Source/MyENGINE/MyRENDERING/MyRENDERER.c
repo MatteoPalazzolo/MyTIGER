@@ -68,7 +68,7 @@ void MyRENDERER_init() {
 	// paint all screen with background color
 	MyGRAPHICS_target_t lcd_screen = MyGRAPHICS_target_acquire_lcd();
 	MyGRAPHICS_clear(lcd_screen, BACKGROUND_COLOR);
-	MyGRAPHICS_release_target(lcd_screen);
+	MyGRAPHICS_target_release(&lcd_screen);
 	
 	// paint first cell buffer with background color
 	MyGRAPHICS_clear(cell_surface, BACKGROUND_COLOR);
@@ -206,7 +206,7 @@ static void draw_cell(MySHAPE_rect_t cell) {
 	
 	MyGRAPHICS_target_t lcd_screen = MyGRAPHICS_target_acquire_lcd();
 	MyGRAPHICS_draw_surface(lcd_screen, cell_surface, cell.pos.x, cell.pos.y);
-	MyGRAPHICS_release_target(lcd_screen);
+	MyGRAPHICS_target_release(&lcd_screen);
 	MyGRAPHICS_clear(cell_surface, BACKGROUND_COLOR);
 	
 }
