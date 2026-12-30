@@ -9,7 +9,7 @@
 
 //py: __import__("math").gcd(320,240) == 80 => 40 is good
 
-#define BACKGROUND_COLOR MYGRAPHICS_COLOR_CYAN
+#define BACKGROUND_COLOR MYGRAPHICS_COLOR_BLACK
 
 #define SCREEN_WIDTH  MYLCD_SCREEN_WIDTH
 #define SCREEN_HEIGHT MYLCD_SCREEN_HEIGHT
@@ -143,8 +143,14 @@ static void draw_cell(MySHAPE_rect_t cell) {
 			object_pool[i].transform.size
 		});
 		
+		// check if current object was inside the cell last frame
+		bool was_colliding = MySHAPE_is_colliding_rect_rect(cell, (MySHAPE_rect_t){
+			object_pool[i].prev_transform.pos, 
+			object_pool[i].prev_transform.size
+		});
+		
 		// if object in cell save it to a buffer to render it later
-		if (colliding) {
+		if (colliding || was_colliding) {
             insert_id_sorted_by_z_index(
                 cell_ids,
                 MYOBJECT_MAX_OBJECTS,
@@ -156,12 +162,16 @@ static void draw_cell(MySHAPE_rect_t cell) {
 		}
 	}
 	
+	// #define GRID_DEBUG
+	#ifndef GRID_DEBUG
 	// if no object, then avoid cell redraw
+	if (ids_counter == 0) return;
+	#else
 	if (ids_counter == 0) {
 		// return;
 		MyGRAPHICS_clear(cell_surface, MYGRAPHICS_COLOR_YELLOW);
 	} else
-	
+	#endif
 	
 	// foreach item in the buffer get the intersection and paint it in the cell
 	for (size_t i = 0; i < ids_counter; i++) {

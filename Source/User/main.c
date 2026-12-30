@@ -35,6 +35,11 @@ typedef enum {
 
 // extern int MyGRAPHICS_run_test_suite(void);
 
+static volatile  bool s_next_frame = false; 
+static void s_start_next_frame(void) {
+	s_next_frame = true;
+}
+
 int main (void) {
 
 	SystemInit();
@@ -45,7 +50,7 @@ int main (void) {
 	//printf("I guess bro\n");
 		
 	MyMUSIC_init();
-	MyMUSIC_play_song(&songtitle_super_mario, 2, true);
+	MyMUSIC_play_song(&songtitle_super_mario, 1, true);
 	
 	// MyCOLLIDER_run_test_suite();
 	
@@ -102,18 +107,19 @@ int main (void) {
 	 * - OBJECT looks good
 	 */
 	
+	
 	MyOBJECT_handle_t player = NULL;
 	{
-		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_BLUE, 0);
+		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_BLUE, 2);
 		
-		MyCOLLIDER_collider_t rect = MyCOLLIDER_make_rect(
+		/* MyCOLLIDER_collider_t rect = MyCOLLIDER_make_rect(
 			(vec2_int16_t){0, 0}, 
 			(vec2_uint16_t){16, 16},
 			MAIN_COLLISION_LAYER_PLAYER, MAIN_COLLISION_LAYER_WALL | MAIN_COLLISION_LAYER_PLAYER
-		);
+		); */
 
 		player = MyOBJECT_create(
-			(vec2_int16_t){0, 0}, (vec2_uint16_t){100, 100}, &rect, &sprite
+			(vec2_int16_t){100, 120}, (vec2_uint16_t){100, 100}, NULL, &sprite
 		);
 	}
 	
@@ -121,28 +127,55 @@ int main (void) {
 	{
 		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_RED, 1);
 		
-		MyCOLLIDER_collider_t rect = MyCOLLIDER_make_rect(
+		/* MyCOLLIDER_collider_t rect = MyCOLLIDER_make_rect(
 			(vec2_int16_t){0, 0}, 
 			(vec2_uint16_t){24, 24},
 			MAIN_COLLISION_LAYER_PLAYER, MAIN_COLLISION_LAYER_WALL | MAIN_COLLISION_LAYER_PLAYER
-		);
+		); */
 
 		enemy = MyOBJECT_create(
-			(vec2_int16_t){240-24, 50}, (vec2_uint16_t){24, 24}, &rect, &sprite
+			(vec2_int16_t){240-24, 50}, (vec2_uint16_t){24, 24}, NULL, &sprite
 		);
 	}
 	
+	MyOBJECT_handle_t something = NULL;
+	{
+		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_GREEN, 0);
+		
+		/* MyCOLLIDER_collider_t rect = MyCOLLIDER_make_rect(
+			(vec2_int16_t){0, 0}, 
+			(vec2_uint16_t){2, 2},
+			MAIN_COLLISION_LAYER_PLAYER, MAIN_COLLISION_LAYER_WALL | MAIN_COLLISION_LAYER_PLAYER
+		); */
+
+		something = MyOBJECT_create(
+			(vec2_int16_t){120, 0}, (vec2_uint16_t){40, 40}, NULL, &sprite
+		);
+	}
+	
+	MyTIMER_handle_t *timer2 = MyTIMER_get_handle(MYTIMER_ID_2);
+	MyTIMER_set_timescale_unit(timer2, MYLIB_MILLISECONDS, MYTIMER_DIVIDER_FOURTH);
+	MyTIMER_init_match(timer2, MYTIMER_MATCH_0, 33 /*ms*/, MYTIMER_GENERATE_INTERRUPT | MYTIMER_RESET_AFTER );
+	MyTIMER_set_match_callback(timer2, MYTIMER_MATCH_0, s_start_next_frame);
+	MyTIMER_restart(timer2);
+	
 	while (1) {
-        MyOBJECT_move(player, (vec2_int16_t){10, 10});
-        MyOBJECT_move(enemy,  (vec2_int16_t){-10, 0});
+		while (!s_next_frame) __ASM("wfe");
+		s_next_frame = false;
+		MyRENDERER_render();
+		MyOBJECT_update_all_previous_transform();
+		
+        //MyOBJECT_move(player, 	 (vec2_int16_t){10, 10});
+        //MyOBJECT_move(enemy,  	 (vec2_int16_t){-10, 0});
+        MyOBJECT_move(something, (vec2_int16_t){  0, 40});
 		
 		// HandleEvents // OPTIONAL
 		// HandleInputs
 		// HandleMovementsAndCollisions
 		
-		MyRENDERER_render();
 		
 		// __ASM("wfi");
+		
 	}
 	
 }

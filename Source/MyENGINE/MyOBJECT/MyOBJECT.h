@@ -14,7 +14,12 @@ MyOBJECT_handle_t MyOBJECT_create(
 	MyDRAWABLE_drawable_t  *drawable
 );
 
+void MyOBJECT_update_all_previous_transform(void);
+
 void MyOBJECT_set_pos(MyOBJECT_handle_t handle, vec2_int16_t new_pos);
+void MyOBJECT_set_size(MyOBJECT_handle_t handle, vec2_uint16_t new_size);
+
 void MyOBJECT_move(MyOBJECT_handle_t handle, vec2_int16_t delta_pos);
+
 vec2_int16_t MyOBJECT_get_pos(MyOBJECT_handle_t handle);
 

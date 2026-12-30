@@ -65,9 +65,13 @@ bool MySHAPE_is_colliding_rect_rect(MySHAPE_rect_t rect1, MySHAPE_rect_t rect2) 
     int32_t r2_y1 = rect2.pos.y;
     int32_t r2_x2 = r2_x1 + rect2.size.x;
     int32_t r2_y2 = r2_y1 + rect2.size.y;
-
+	/* touch with no intersection also counts as collision...
     return (r1_x1 <= r2_x2) && (r1_x2 >= r2_x1) &&
            (r1_y1 <= r2_y2) && (r1_y2 >= r2_y1);
+	*/
+	return (r1_x1 < r2_x2) && (r1_x2 > r2_x1) &&
+           (r1_y1 < r2_y2) && (r1_y2 > r2_y1);
+	
 }
 
 bool MySHAPE_is_colliding_rect_point(MySHAPE_rect_t rect, vec2_int16_t point) {

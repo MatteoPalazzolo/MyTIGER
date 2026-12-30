@@ -10,6 +10,7 @@ typedef struct {
 
 struct ctx_object {
 	bool has_collider, has_drawable;
+	MyOBJECT_transform_t   prev_transform;
 	MyOBJECT_transform_t   transform;
 	MyCOLLIDER_collider_t  collider;
 	MyDRAWABLE_drawable_t  drawable;

@@ -21,6 +21,8 @@ MyOBJECT_handle_t MyOBJECT_create(vec2_int16_t pos, vec2_uint16_t size, MyCOLLID
 			.active = 1,
 			.transform.pos = pos,
 			.transform.size = size,
+			.prev_transform.pos = {0},
+			.prev_transform.size = {0},
 			.has_collider = collider != NULL,
 			.has_drawable = drawable != NULL,
 		};
@@ -38,12 +40,25 @@ void MyOBJECT_set_pos(MyOBJECT_handle_t handle, vec2_int16_t new_pos) {
 	handle->transform.pos = new_pos;
 }
 
+void MyOBJECT_set_size(MyOBJECT_handle_t handle, vec2_uint16_t new_size) {
+	handle->transform.size = new_size;
+}
+
 void MyOBJECT_move(MyOBJECT_handle_t handle, vec2_int16_t delta_pos) {
-	handle->transform.pos.x += delta_pos.x;
-	handle->transform.pos.y += delta_pos.y;
+	MyOBJECT_set_pos(handle, (vec2_int16_t){
+		.x = handle->transform.pos.x + delta_pos.x,
+		.y = handle->transform.pos.y + delta_pos.y,
+	});
 }
 
 vec2_int16_t MyOBJECT_get_pos(MyOBJECT_handle_t handle) {
 	return handle->transform.pos;
 }
 
+void MyOBJECT_update_all_previous_transform(void) {
+	for (size_t i = 0; i < MYOBJECT_MAX_OBJECTS; i++) {
+		MyOBJECT_handle_t handle =  &object_obj_pool[i];
+		handle->prev_transform.pos = handle->transform.pos;
+		handle->prev_transform.size = handle->transform.size;	
+	}
+}
