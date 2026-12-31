@@ -410,6 +410,16 @@
               <FileType>5</FileType>
               <FilePath>.\Source\Assets\supermario_medley.h</FilePath>
             </File>
+            <File>
+              <FileName>wii.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\wii.h</FilePath>
+            </File>
+            <File>
+              <FileName>supermario.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\supermario.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1302,6 +1312,16 @@
               <FileName>supermario_medley.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\Assets\supermario_medley.h</FilePath>
+            </File>
+            <File>
+              <FileName>wii.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\wii.h</FilePath>
+            </File>
+            <File>
+              <FileName>supermario.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\supermario.h</FilePath>
             </File>
           </Files>
         </Group>

@@ -73,12 +73,15 @@ static void play_track_chunk(struct song_track_ctx *track_ctx) {
 		return;
 	}
 
-	MyAUDIO_set_channel_enabled(track_ctx->channel, false);
 	MyAUDIO_configure_channel(track_ctx->channel, (MyAUDIO_channel_config_t){
 		.loop = true,
 		.phase_increment = MyAUDIO_freq_to_phase_increment(freq)
 	});
 	MyAUDIO_set_channel_enabled(track_ctx->channel, true);
+	
+	uint32_t volume = (MYAUDIO_MAX_VOLUME * (uint32_t)chunk.velocity) / MIDI_MAX_VELOCITY;
+	
+	MyAUDIO_set_channel_volume(track_ctx->channel, (uint8_t)volume);
 }
 
 static void MyMUSIC_timer_handler(void) {

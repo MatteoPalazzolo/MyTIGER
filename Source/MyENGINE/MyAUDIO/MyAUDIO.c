@@ -17,6 +17,7 @@ struct audio_channel_ctx {
 	MyAUDIO_channel_id_t id;
 	volatile bool active;
 	
+	uint8_t volume;
 	uint32_t phase;
 	MyAUDIO_samples_buffer_t *samples;
 	MyAUDIO_channel_config_t config;
@@ -26,12 +27,14 @@ static struct audio_channel_ctx channels[MYAUDIO_CHANNEL_NUM] = {
 	{
 		.id = MYAUDIO_CHANNEL_0,
 		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
 		.samples = NULL,
 		.config = {0}
 	},
 	{
 		.id = MYAUDIO_CHANNEL_1,
 		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
 		.phase = 0,
 		.samples = NULL,
 		.config = {0}
@@ -39,6 +42,7 @@ static struct audio_channel_ctx channels[MYAUDIO_CHANNEL_NUM] = {
 	{
 		.id = MYAUDIO_CHANNEL_2,
 		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
 		.phase = 0,
 		.samples = NULL,
 		.config = {0}
@@ -46,6 +50,39 @@ static struct audio_channel_ctx channels[MYAUDIO_CHANNEL_NUM] = {
 	{
 		.id = MYAUDIO_CHANNEL_3,
 		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
+		.phase = 0,
+		.samples = NULL,
+		.config = {0}
+	},
+	{
+		.id = MYAUDIO_CHANNEL_4,
+		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
+		.phase = 0,
+		.samples = NULL,
+		.config = {0}
+	},
+	{
+		.id = MYAUDIO_CHANNEL_5,
+		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
+		.phase = 0,
+		.samples = NULL,
+		.config = {0}
+	},
+	{
+		.id = MYAUDIO_CHANNEL_6,
+		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
+		.phase = 0,
+		.samples = NULL,
+		.config = {0}
+	},
+	{
+		.id = MYAUDIO_CHANNEL_7,
+		.active = false,
+		.volume = MYAUDIO_MAX_VOLUME,
 		.phase = 0,
 		.samples = NULL,
 		.config = {0}
@@ -132,7 +169,9 @@ static void RITInterruptHandler(void) {
 		uint32_t idx = (uint32_t)channel->phase / MYAUDIO_SAMPLES_SCALING;
 		#endif
 		
-		accumulated += (int32_t)(*channel->samples)[idx];
+		int32_t sample_amplitude = (int32_t)(*channel->samples)[idx];
+		
+		accumulated += (sample_amplitude * channel->volume) / MYAUDIO_MAX_VOLUME;
 	}
 	int32_t dac_val = (accumulated / ((int32_t)MYAUDIO_CHANNEL_NUM * 64)) + 512;
 	if (dac_val < 0) { dac_val = 0; }
@@ -188,9 +227,12 @@ MyLIB_err_t MyAUDIO_configure_channel(MyAUDIO_channel_handle_t *handle, MyAUDIO_
 	if (handle == NULL) {
 		return MYLIB_ERR_INVALID_ARG;
 	}
+	#ifdef SIMULATOR
+	bool changed = config.phase_increment != handle->config.phase_increment;
+	#endif
 	handle->config = config;
 	#ifdef SIMULATOR
-	_MyAUDIO_update_sim_rit();
+	if (changed) _MyAUDIO_update_sim_rit();
 	#endif
 	return MYLIB_OK;
 }
@@ -208,11 +250,22 @@ MyLIB_err_t MyAUDIO_set_channel_enabled(MyAUDIO_channel_handle_t *handle, bool v
 	if (handle == NULL) {
 		return MYLIB_ERR_INVALID_ARG;
 	}
-
+	#ifdef SIMULATOR
+	bool changed = handle->active != value;
+	#endif
 	handle->active = value;
 	#ifdef SIMULATOR
-	_MyAUDIO_update_sim_rit();
+	if (changed) _MyAUDIO_update_sim_rit();
 	#endif
+	return MYLIB_OK;
+}
+
+MyLIB_err_t MyAUDIO_set_channel_volume(MyAUDIO_channel_handle_t *handle, uint8_t volume) {
+	if (handle == NULL) {
+		return MYLIB_ERR_INVALID_ARG;
+	}
+	
+	handle->volume = volume;
 	return MYLIB_OK;
 }
 

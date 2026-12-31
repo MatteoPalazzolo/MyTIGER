@@ -4,11 +4,13 @@
 #include "MyAUDIO.h"
 
 #define MIDI_MAX 127
+#define MIDI_MAX_VELOCITY 128
 #define MYMUSIC_MAX_TRACKS 4
 
 typedef struct {
 	uint8_t midi_note;
 	uint8_t duration;
+	uint8_t velocity;
 } MyMUSIC_chunk_t;
 
 typedef struct {

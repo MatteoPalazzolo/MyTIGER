@@ -1,9 +1,10 @@
 """
-Compositore e convertitore MIDI multi-traccia per il nuovo formato MyMUSIC.h:
+Compositore e convertitore MIDI multi-traccia per il formato MyMUSIC.h:
 
     typedef struct {
         uint8_t midi_note;
         uint8_t duration;
+        uint8_t velocity;
     } MyMUSIC_chunk_t;
 
     typedef struct {
@@ -21,15 +22,16 @@ Compositore e convertitore MIDI multi-traccia per il nuovo formato MyMUSIC.h:
 Codifica usata:
   midi_note = numero MIDI (60 = C4, 69 = A4 = 440 Hz), 0 = pausa
   duration  = durata in "tick" (1..255); in MyMUSIC.c: 1 tick = 60000 / song_bpm ms
+  velocity  = dinamica MIDI (0..127; 0 per le pause)
   track_samples = lasciato a NULL (usa il default configurato in MyMUSIC_play_song)
 
 Uso CLI:
-  python MyCOMPOSER_3.py input.mid [output.h] --tracks 4 [--tick-ms 50]
-                         [--max-chunks 0] [--name song] [--channels 1,2,3]
-                         [--include-drums] [--stdout]
+  python MyCOMPOSER_updated.py input.mid [output.h] --tracks 4 [--tick-ms 50]
+                               [--max-chunks 0] [--name song] [--channels 1,2,3]
+                               [--include-drums] [--stdout]
 
 Uso come modulo Python:
-  from MyCOMPOSER_3 import midi_to_song, render_song_header, write_song_header
+  from MyCOMPOSER_updated import midi_to_song, render_song_header, write_song_header
   tracks, info = midi_to_song("melody.mid", tick_ms=50, num_tracks=4)
   header_text = render_song_header(tracks, info["song_bpm"], song_name="melody")
 
@@ -64,13 +66,17 @@ TIME_UNIT_NUM_MS = 60000
 DEFAULT_NUM_TRACKS = 4          # corrisponde a MYMUSIC_MAX_TRACKS in MyMUSIC.h
 DEFAULT_MAX_CHUNKS = 0          # 0 = illimitato (MyMUSIC_track_t usa puntatore + track_len)
 DEFAULT_TICK_MS = 100
+DEFAULT_VELOCITY = 100          # velocity predefinita per inserimento manuale / header legacy
 MYMUSIC_MAX_TRACKS = 4
 MIDI_MAX = 127
+MIDI_MAX_VELOCITY = 127         # velocity MIDI standard a 7 bit (0..127)
 DRUM_CHANNEL = 9                # canale MIDI 10 (indicizzato da 0)
 
 FIRST_NOTE, LAST_NOTE = 48, 84  # C3 .. C6 mostrati sulla tastiera GUI
 NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 BLACK = {1, 3, 6, 8, 10}
+
+_CHUNK_RE = re.compile(r"\{\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*(\d+))?\s*\}")
 
 
 # ---- codifica: cambia qui se la tua tabella note è diversa -----------------
@@ -81,6 +87,22 @@ def note_to_value(midi):
 def value_to_note(v):
     return v
 # ---------------------------------------------------------------------------
+
+
+def clamp_velocity(vel, midi_note=None):
+    """Limita la velocity a [0..MIDI_MAX_VELOCITY] e forza 0 per le pause."""
+    if midi_note == 0:
+        return 0
+    return max(0, min(MIDI_MAX_VELOCITY, int(vel)))
+
+
+def _unpack_chunk(chunk):
+    """Estrae (midi_note, duration, velocity) da chunk a 2 (legacy) o 3 elementi."""
+    if len(chunk) == 2:
+        m, dur = chunk
+        return m, dur, 0 if m == 0 else DEFAULT_VELOCITY
+    m, dur, vel = chunk
+    return m, dur, clamp_velocity(vel, m)
 
 
 def note_name(m):
@@ -121,7 +143,7 @@ def render_wav(tracks, tick_ms):
     """Genera in memoria un WAV mono 16 bit mixando una o più tracce."""
     if not tracks:
         tracks = [[]]
-    # Supporta anche chiamata legacy con lista singola di tuple [(midi, dur), ...]
+    # Supporta anche chiamata legacy con lista singola di tuple [(midi, dur[, vel]), ...]
     if tracks and isinstance(tracks[0], tuple):
         tracks = [tracks]
 
@@ -135,23 +157,27 @@ def render_wav(tracks, tick_ms):
             w.writeframes(b"")
         return buf.getvalue()
 
-    total_ticks = max(sum(dur for _, dur in t) for t in active_tracks)
+    total_ticks = max(sum(_unpack_chunk(c)[1] for c in t) for t in active_tracks)
     total_samples = int(RATE * total_ticks * tick_ms / 1000)
     mix = [0.0] * total_samples
     gain = 0.6 / max(1, len(active_tracks))
 
     for track in active_tracks:
         pos = 0
-        for m, dur in track:
+        for chunk in track:
+            m, dur, vel = _unpack_chunk(chunk)
             n = int(RATE * dur * tick_ms / 1000)
-            if m == 0 or n <= 0:
+            if m == 0 or vel <= 0 or n <= 0:
                 pos += max(0, n)
                 continue
             f = freq(m)
+            # Curva quadratica GM2: (velocity / 127)^2
+            vel_norm = vel / MIDI_MAX_VELOCITY
+            note_gain = gain * (vel_norm ** 2)
             fade = min(n // 2, int(RATE * 0.005))
             end = min(total_samples, pos + n)
             for i in range(end - pos):
-                a = gain
+                a = note_gain
                 if fade and i < fade:
                     a *= i / fade
                 elif fade and i > n - fade:
@@ -431,6 +457,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
     - Allo stesso tick, assegna prima la nota più acuta (melodia -> traccia 0).
     - Se tutte le tracce sono occupate, protegge la nota più acuta (melodia)
       e quella più grave (basso), sacrificando/troncando una voce interna o più vecchia.
+    - Preserva la velocity MIDI (mantenendo la più alta in caso di unisono unito).
     """
     if num_tracks < 1:
         raise ValueError("Il numero di tracce deve essere >= 1.")
@@ -443,7 +470,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
         if e_q <= s_q:
             dropped_short += 1
             continue
-        quantized.append((s_q, e_q, midi_note, ch, vel))
+        quantized.append((s_q, e_q, midi_note, ch, clamp_velocity(vel, midi_note)))
 
     if not quantized:
         raise ValueError(
@@ -460,7 +487,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
         ch_counts[ch] += 1
     ordered_channels = sorted(ch_counts.keys())
 
-    track_notes = [[] for _ in range(num_tracks)]   # [s_q, e_q, midi, ch]
+    track_notes = [[] for _ in range(num_tracks)]   # [s_q, e_q, midi, ch, vel]
     track_home_ch = [None] * num_tracks
     if len(ordered_channels) <= num_tracks:
         for idx, ch in enumerate(ordered_channels):
@@ -495,7 +522,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
             chosen = free_other[0]
 
         if chosen is not None:
-            track_notes[chosen].append([s_q, e_q, midi_note, ch])
+            track_notes[chosen].append([s_q, e_q, midi_note, ch, vel])
             continue
 
         # 2. Tutte le tracce sono occupate: se esiste già identica nota allo stesso tick, uniscila
@@ -504,6 +531,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
             cur = track_notes[t][-1]
             if cur[0] == s_q and cur[2] == midi_note:
                 cur[1] = max(cur[1], e_q)
+                cur[4] = max(cur[4], vel)
                 merged_unison += 1
                 merged = True
                 break
@@ -517,7 +545,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
 
         candidates = []
         for t in range(num_tracks):
-            prev_s, prev_e, prev_m, _ = track_notes[t][-1]
+            prev_s, prev_e, prev_m, _, _ = track_notes[t][-1]
             protected = (prev_m == highest or prev_m == lowest) and num_tracks >= 2
             if prev_m == highest and active_pitches.count(highest) > 1:
                 protected = False
@@ -541,7 +569,7 @@ def allocate_voices(notes, tick_ms, num_tracks):
         else:
             track_notes[victim_t].pop()
             dropped_poly += 1
-        track_notes[victim_t].append([s_q, e_q, midi_note, ch])
+        track_notes[victim_t].append([s_q, e_q, midi_note, ch, vel])
 
     # Compatta eventuali tracce vuote alla fine preservando l'ordine delle altre
     non_empty = [tn for tn in track_notes if tn]
@@ -558,41 +586,41 @@ def allocate_voices(notes, tick_ms, num_tracks):
 
 
 def track_notes_to_chunks(note_list, max_chunks=DEFAULT_MAX_CHUNKS):
-    """Converte una lista non sovrapposta di [start_q, end_q, midi, ch]
-    in chunk (midi_note, duration) con duration in [1..255].
+    """Converte una lista non sovrapposta di [start_q, end_q, midi, ch, vel]
+    in chunk (midi_note, duration, velocity) con duration in [1..255] e velocity in [0..127].
     """
     raw_chunks = []
     cursor = 0
 
-    for s_q, e_q, midi_note, _ in note_list:
+    for s_q, e_q, midi_note, _, vel in note_list:
         if s_q > cursor:
-            raw_chunks.append((0, s_q - cursor))
+            raw_chunks.append((0, s_q - cursor, 0))
         dur = e_q - s_q
         if dur > 0:
-            raw_chunks.append((midi_note, dur))
+            raw_chunks.append((midi_note, dur, clamp_velocity(vel, midi_note)))
             cursor = e_q
 
     # Unisce pause consecutive; mantiene separate note identiche consecutive
     merged = []
-    for midi_note, dur in raw_chunks:
+    for midi_note, dur, vel in raw_chunks:
         if midi_note == 0 and merged and merged[-1][0] == 0:
-            merged[-1] = (0, merged[-1][1] + dur)
+            merged[-1] = (0, merged[-1][1] + dur, 0)
         else:
-            merged.append((midi_note, dur))
+            merged.append((midi_note, dur, vel))
 
     while merged and merged[-1][0] == 0:
         merged.pop()
 
-    # Spezza durate > 255 per il tipo uint8_t
+    # Spezza durate > 255 per il tipo uint8_t mantenendo la velocity originale
     split_chunks = []
     split_count = 0
-    for midi_note, dur in merged:
+    for midi_note, dur, vel in merged:
         while dur > 255:
-            split_chunks.append((midi_note, 255))
+            split_chunks.append((midi_note, 255, vel))
             dur -= 255
             split_count += 1
         if dur > 0:
-            split_chunks.append((midi_note, dur))
+            split_chunks.append((midi_note, dur, vel))
 
     truncated = False
     orig_len = len(split_chunks)
@@ -613,7 +641,7 @@ def midi_to_song(
 ):
     """Legge un file MIDI e restituisce (tracks, info).
 
-    tracks: lista di lunghezza `num_tracks`, ciascuna contenente chunk (midi_note, duration).
+    tracks: lista di lunghezza `num_tracks`, ciascuna contenente chunk (midi_note, duration, velocity).
     info:   dizionario con song_bpm, effective_tick_ms, song_len, total_ticks e diagnostica.
     """
     if num_tracks < 1:
@@ -651,7 +679,7 @@ def midi_to_song(
         )
 
     track_lens = [len(t) for t in tracks]
-    total_ticks = max((sum(d for _, d in t) for t in tracks), default=0)
+    total_ticks = max((sum(d for _, d, _ in t) for t in tracks), default=0)
 
     info = {
         **parse_info,
@@ -713,7 +741,10 @@ def format_midi_warnings(info):
 
 
 def _format_chunk_array(chunks, chunks_per_line=8):
-    items = [f"{{{note_to_value(m)}, {d}}}" for m, d in chunks]
+    items = [
+        f"{{{note_to_value(m)}, {d}, {clamp_velocity(v, m)}}}"
+        for m, d, v in (_unpack_chunk(c) for c in chunks)
+    ]
     lines = []
     for i in range(0, len(items), chunks_per_line):
         lines.append("\t" + ", ".join(items[i:i + chunks_per_line]))
@@ -734,7 +765,7 @@ def render_song_header(
     num_tracks = len(tracks)
     track_lens = [len(t) for t in tracks]
     song_len = max(track_lens) if track_lens else 0
-    total_ticks = max((sum(d for _, d in t) for t in tracks), default=0)
+    total_ticks = max((sum(_unpack_chunk(c)[1] for c in t) for t in tracks), default=0)
     eff_ms = bpm_to_effective_tick_ms(song_bpm)
     duration_s = total_ticks * eff_ms / 1000.0
     populated = sum(1 for l in track_lens if l > 0)
@@ -744,11 +775,12 @@ def render_song_header(
         "#include <stddef.h>",
         '#include "MyMUSIC.h"',
         "",
-        "/* Generated by MyCOMPOSER_3.py"
+        "/* Generated by MyCOMPOSER_updated.py"
         + (f" from '{source_name}'" if source_name else ""),
         f" * Tracks generated: {num_tracks} (populated: {populated})",
         f" * song_bpm = {song_bpm}  (MyMUSIC.c tick = 60000 / {song_bpm} = {eff_ms} ms)",
         f" * Total duration: {total_ticks} ticks (~{duration_s:.2f} s)",
+        " * Chunk layout: {midi_note, duration, velocity} (velocity: 0..127, 0 for rests).",
         " * track_samples is left NULL (configure per track or rely on MyMUSIC default).",
         " * Arrays are static const to live in Flash and prevent L6200E duplicate symbols.",
         " */",
@@ -812,8 +844,18 @@ def write_song_header(path, tracks, song_bpm, song_name=None, source_name=None, 
     return header_text
 
 
+def _parse_chunk_tuples(body):
+    chunks = []
+    for n_str, d_str, v_str in _CHUNK_RE.findall(body):
+        m = value_to_note(int(n_str))
+        d = int(d_str)
+        v = int(v_str) if v_str != "" else (0 if m == 0 else DEFAULT_VELOCITY)
+        chunks.append((m, d, clamp_velocity(v, m)))
+    return chunks
+
+
 def parse_header_tracks(text, default_num_tracks=DEFAULT_NUM_TRACKS):
-    """Carica un header nel nuovo formato MyMUSIC_song_t oppure nel vecchio formato song[]."""
+    """Carica un header nel formato MyMUSIC_song_t (con o senza velocity) o nel vecchio formato song[]."""
     bpm_match = re.search(r"\.song_bpm\s*=\s*(\d+)U?", text)
     if not bpm_match:
         bpm_match = re.search(r"#define\s+\w+_SONG_BPM\s+(\d+)U?", text)
@@ -826,8 +868,7 @@ def parse_header_tracks(text, default_num_tracks=DEFAULT_NUM_TRACKS):
     found_arrays = {}
     for m in array_pattern.finditer(text):
         arr_name, body = m.group(1), m.group(2)
-        pairs = re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*\}", body)
-        found_arrays[arr_name] = [(value_to_note(int(n)), int(d)) for n, d in pairs]
+        found_arrays[arr_name] = _parse_chunk_tuples(body)
 
     tracks = []
     if found_arrays:
@@ -842,8 +883,7 @@ def parse_header_tracks(text, default_num_tracks=DEFAULT_NUM_TRACKS):
             tracks = list(found_arrays.values())
     else:
         # Fallback: vecchio formato struct Chunk song[128]
-        pairs = re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*\}", text)
-        tracks = [[(value_to_note(int(n)), int(d)) for n, d in pairs]]
+        tracks = [_parse_chunk_tuples(text)]
 
     while len(tracks) < max(default_num_tracks, 1):
         tracks.append([])
@@ -871,6 +911,10 @@ class App:
                            indicatoron=False, width=3).pack(side="left", padx=1)
         tk.Label(top, text=" custom:").pack(side="left")
         tk.Spinbox(top, from_=1, to=255, width=4, textvariable=self.dur).pack(side="left")
+        tk.Label(top, text="   Vel:").pack(side="left")
+        self.vel = tk.IntVar(value=DEFAULT_VELOCITY)
+        tk.Spinbox(top, from_=1, to=MIDI_MAX_VELOCITY, width=4,
+                   textvariable=self.vel).pack(side="left")
         tk.Label(top, text="   1 tick (ms):").pack(side="left")
         self.tick_ms = tk.IntVar(value=DEFAULT_TICK_MS)
         tk.Spinbox(top, from_=1, to=1000, increment=5, width=5,
@@ -940,6 +984,12 @@ class App:
         except (tk.TclError, ValueError):
             return DEFAULT_TICK_MS
 
+    def _get_velocity(self):
+        try:
+            return max(1, min(MIDI_MAX_VELOCITY, int(self.vel.get())))
+        except (tk.TclError, ValueError):
+            return DEFAULT_VELOCITY
+
     def _get_num_tracks(self):
         try:
             return max(1, int(self.num_tracks.get()))
@@ -979,11 +1029,12 @@ class App:
             t = max(1, min(255, int(self.dur.get())))
         except (tk.TclError, ValueError):
             t = 4
-        track.append((midi, t))
+        v = 0 if midi == 0 else self._get_velocity()
+        track.append((midi, t, v))
         self.refresh()
         self.lb.see("end")
         if midi and winsound and not self.playing:
-            self._play_wav(render_wav([[(midi, 2)]], 100))
+            self._play_wav(render_wav([[(midi, 2, v)]], 100))
 
     def delete(self):
         track = self._cur_track()
@@ -1020,12 +1071,16 @@ class App:
         cur = self.tracks[idx]
 
         self.lb.delete(0, "end")
-        for i, (m, t) in enumerate(cur):
-            self.lb.insert("end", f"{i:3d}  {note_name(m):6s} midi_note={note_to_value(m):3d}  duration={t}")
+        for i, chunk in enumerate(cur):
+            m, t, v = _unpack_chunk(chunk)
+            self.lb.insert(
+                "end",
+                f"{i:3d}  {note_name(m):6s} midi_note={note_to_value(m):3d}  duration={t:3d}  velocity={v:3d}",
+            )
 
         bpm = tick_ms_to_bpm(self._get_tick_ms())
         eff_ms = bpm_to_effective_tick_ms(bpm)
-        total_ticks = max((sum(d for _, d in t) for t in self.tracks[:n]), default=0)
+        total_ticks = max((sum(_unpack_chunk(c)[1] for c in t) for t in self.tracks[:n]), default=0)
         lens_str = ", ".join(str(len(t)) for t in self.tracks[:n])
         self.status.config(
             text=f"Traccia {idx} ({len(cur)} chunk)  |  Tutte: [{lens_str}]  |  "
@@ -1046,10 +1101,11 @@ class App:
         self.playing = True
         cur = self._cur_track()
         start = 0
-        for i, (_, t) in enumerate(cur):
+        for i, chunk in enumerate(cur):
+            _, t, _ = _unpack_chunk(chunk)
             self._jobs.append(self.root.after(start * eff_ms, lambda i=i: self._show(i)))
             start += t
-        total_ticks = max((sum(d for _, d in t) for t in self.tracks), default=0)
+        total_ticks = max((sum(_unpack_chunk(c)[1] for c in t) for t in self.tracks), default=0)
         self._jobs.append(self.root.after(total_ticks * eff_ms, lambda: setattr(self, "playing", False)))
 
     def _play_wav(self, data):
