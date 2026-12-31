@@ -4,16 +4,17 @@
 #include "MyAUDIO_waves.h"
 #include <stddef.h>
 
-#define BPM_MIN  20U
-#define BPM_MAX  1024U
-/* 30000U = eighth-note unit (matches earlier MyMUSIC_bpm_to_time_unit_ms); use 60000U for quarter-note units */
-#define TIME_UNIT_NUM_MS  30000U
+#define TIME_UNIT_NUM_MS  60000U
 
-/* Keep MIDI_MAX and static const uint16_t midi_to_hz[128] here */
+struct song_track_ctx {
+	MyAUDIO_channel_handle_t *channel;
+	const MyMUSIC_track_t *current_track;
+	uint32_t current_chunk_idx;
+	uint8_t current_note_duration;
+	bool finished;
+};
 
 uint32_t MyMUSIC_bpm_to_time_unit_ms(uint16_t bpm) {
-	if (bpm < BPM_MIN) bpm = BPM_MIN;
-	else if (bpm > BPM_MAX) bpm = BPM_MAX;
 	return TIME_UNIT_NUM_MS / bpm;
 }
 
@@ -25,57 +26,126 @@ uint16_t MyMUSIC_midi_to_freq(uint16_t midi_note) {
 }
 
 static bool initialized = false;
-static MyAUDIO_channel_handle_t *channel = NULL;
+static volatile bool playing = false;
+static bool looping = false;
+static const MyMUSIC_song_t *current_song = NULL;
+
+static const MyAUDIO_channel_id_t channel_ids[MYMUSIC_MAX_TRACKS] = {
+	MYAUDIO_CHANNEL_0,
+	MYAUDIO_CHANNEL_1,
+	MYAUDIO_CHANNEL_2,
+	MYAUDIO_CHANNEL_3
+};
+
+static struct song_track_ctx song_tracks[MYMUSIC_MAX_TRACKS] = {
+	{ .channel = NULL, .current_track = NULL, .current_chunk_idx = 0U, .current_note_duration = 0U, .finished = true },
+	{ .channel = NULL, .current_track = NULL, .current_chunk_idx = 0U, .current_note_duration = 0U, .finished = true },
+	{ .channel = NULL, .current_track = NULL, .current_chunk_idx = 0U, .current_note_duration = 0U, .finished = true },
+	{ .channel = NULL, .current_track = NULL, .current_chunk_idx = 0U, .current_note_duration = 0U, .finished = true }
+};
+
 static MyTIMER_handle_t *timer = NULL;
 
-static const MyMUSIC_song_t * volatile current_song = NULL;
-static volatile bool playing = false;
-static volatile uint32_t duration_counter = 0U;
-static volatile uint32_t current_note_idx = 0U;
-static volatile bool looping = false;
-
-static void play_current_chunk(void) {
-	MyMUSIC_chunk_t chunk = current_song->song[current_note_idx];
-	uint16_t freq = MyMUSIC_midi_to_freq(chunk.midi_note);
-	MyAUDIO_set_channel_enabled(channel, false);
-	if (freq != 0U) {
-		MyAUDIO_configure_channel(channel, (MyAUDIO_channel_config_t){
-			.loop = true,
-			.phase = 0U,
-			.phase_inc = MyAUDIO_freq_to_phase_inc(freq)
-		});
-		MyAUDIO_set_channel_enabled(channel, true);
+static void stop_track_channel(struct song_track_ctx *track_ctx) {
+	if (track_ctx->channel == NULL) {
+		return;
 	}
+	MyAUDIO_set_channel_enabled(track_ctx->channel, false);
+	MyAUDIO_configure_channel(track_ctx->channel, (MyAUDIO_channel_config_t){
+		.loop = false,
+		.phase_increment = 0U
+	});
+}
+
+static void play_track_chunk(struct song_track_ctx *track_ctx) {
+	if (track_ctx->channel == NULL || track_ctx->current_track == NULL ||
+	    track_ctx->current_track->chunks == NULL ||
+	    track_ctx->current_chunk_idx >= track_ctx->current_track->track_len) {
+		stop_track_channel(track_ctx);
+		return;
+	}
+
+	MyMUSIC_chunk_t chunk = track_ctx->current_track->chunks[track_ctx->current_chunk_idx];
+	uint16_t freq = MyMUSIC_midi_to_freq(chunk.midi_note);
+
+	if (freq == 0U) {
+		stop_track_channel(track_ctx);
+		return;
+	}
+
+	MyAUDIO_set_channel_enabled(track_ctx->channel, false);
+	MyAUDIO_configure_channel(track_ctx->channel, (MyAUDIO_channel_config_t){
+		.loop = true,
+		.phase_increment = MyAUDIO_freq_to_phase_increment(freq)
+	});
+	MyAUDIO_set_channel_enabled(track_ctx->channel, true);
 }
 
 static void MyMUSIC_timer_handler(void) {
-	if (!playing) {
-		return;
-	}
-	if (current_song == NULL || current_note_idx >= current_song->song_len) {
+	if (!playing || current_song == NULL) {
 		MyMUSIC_stop();
 		return;
 	}
 
-	uint32_t note_dur = current_song->song[current_note_idx].duration;
-	if (note_dur == 0U) {
-		note_dur = 1U;
+	bool any_active = false;
+	bool need_play[MYMUSIC_MAX_TRACKS] = {false};
+	bool ended_now[MYMUSIC_MAX_TRACKS] = {false};
+
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		struct song_track_ctx *track_ctx = &song_tracks[i];
+		if (track_ctx->finished || track_ctx->current_track == NULL) {
+			continue;
+		}
+
+		uint32_t note_dur = track_ctx->current_track->chunks[track_ctx->current_chunk_idx].duration;
+		if (note_dur == 0U) {
+			note_dur = 1U;
+		}
+
+		track_ctx->current_note_duration++;
+		if (track_ctx->current_note_duration >= note_dur) {
+			track_ctx->current_note_duration = 0U;
+			track_ctx->current_chunk_idx++;
+
+			if (track_ctx->current_chunk_idx >= track_ctx->current_track->track_len) {
+				track_ctx->finished = true;
+				ended_now[i] = true;
+			} else {
+				need_play[i] = true;
+				any_active = true;
+			}
+		} else {
+			any_active = true;
+		}
 	}
 
-	duration_counter++;
-	if (duration_counter >= note_dur) {
-		duration_counter = 0U;
-		current_note_idx++;
-
-		if (current_note_idx >= current_song->song_len) {
-			if (looping) {
-				current_note_idx = 0U;
-			} else {
-				MyMUSIC_stop();
-				return;
+	if (!any_active) {
+		if (looping) {
+			for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+				struct song_track_ctx *track_ctx = &song_tracks[i];
+				if (track_ctx->current_track == NULL) {
+					continue;
+				}
+				track_ctx->current_chunk_idx = 0U;
+				track_ctx->current_note_duration = 0U;
+				track_ctx->finished = false;
+				play_track_chunk(track_ctx);
 			}
+		} else {
+			MyMUSIC_stop();
 		}
-		play_current_chunk();
+		return;
+	}
+
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		if (ended_now[i]) {
+			stop_track_channel(&song_tracks[i]);
+		}
+	}
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		if (need_play[i]) {
+			play_track_chunk(&song_tracks[i]);
+		}
 	}
 }
 
@@ -84,8 +154,10 @@ void MyMUSIC_init(void) {
 		return;
 	}
 	MyAUDIO_init(MYAUDIO_USE_RIT);
-	channel = MyAUDIO_get_channel_handle(MYAUDIO_CHANNEL_0);
-	MyAUDIO_set_channel_samples(channel, (MyAUDIO_samples_buffer_t *)&MyAUDIO_triangle_wave_samples);
+
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		song_tracks[i].channel = MyAUDIO_get_channel_handle(channel_ids[i]);
+	}
 
 	timer = MyTIMER_get_handle(MYTIMER_ID_0);
 	NVIC_SetPriority(TIMER0_IRQn, 2U); /* lower than RIT (priority 0) */
@@ -100,8 +172,17 @@ void MyMUSIC_stop(void) {
 		return;
 	}
 	playing = false;
+	looping = false;
+	current_song = NULL;
 	MyTIMER_stop(timer);
-	MyAUDIO_set_channel_enabled(channel, false);
+
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		song_tracks[i].current_track = NULL;
+		song_tracks[i].current_chunk_idx = 0U;
+		song_tracks[i].current_note_duration = 0U;
+		song_tracks[i].finished = true;
+		stop_track_channel(&song_tracks[i]);
+	}
 }
 
 bool MyMUSIC_is_playing(void) {
@@ -109,8 +190,7 @@ bool MyMUSIC_is_playing(void) {
 }
 
 void MyMUSIC_play_song(const MyMUSIC_song_t *song, uint8_t bpm_scaler, bool loop) {
-	if (song == NULL || song->song == NULL || song->song_len == 0U ||
-	    song->song_bpm == 0U || bpm_scaler == 0U) {
+	if (song == NULL || song->song_bpm == 0U || bpm_scaler == 0U) {
 		return;
 	}
 	if (!initialized) {
@@ -119,16 +199,46 @@ void MyMUSIC_play_song(const MyMUSIC_song_t *song, uint8_t bpm_scaler, bool loop
 
 	MyTIMER_stop(timer);
 
+	/* Reset every track and clear previous channel state first */
+	for (int i = 0; i < MYMUSIC_MAX_TRACKS; i++) {
+		song_tracks[i].current_track = NULL;
+		song_tracks[i].current_chunk_idx = 0U;
+		song_tracks[i].current_note_duration = 0U;
+		song_tracks[i].finished = true;
+		stop_track_channel(&song_tracks[i]);
+	}
+
+	bool has_track = false;
+	for (int i = 0; i < MYMUSIC_MAX_TRACKS; i++) {
+		const MyMUSIC_track_t *track = &song->tracks[i];
+		if (track->chunks == NULL || track->track_len == 0U) {
+			continue;
+		}
+
+		const MyAUDIO_samples_buffer_t *samples =
+			(track->track_samples != NULL) ? track->track_samples : &MyAUDIO_sine_wave_samples;
+
+		song_tracks[i].current_track = track;
+		song_tracks[i].current_chunk_idx = 0U;
+		song_tracks[i].current_note_duration = 0U;
+		song_tracks[i].finished = false;
+		MyAUDIO_set_channel_samples(song_tracks[i].channel, (MyAUDIO_samples_buffer_t *)samples);
+		has_track = true;
+	}
+
+	if (!has_track) {
+		current_song = NULL;
+		looping = false;
+		playing = false;
+		return;
+	}
+
 	current_song = song;
-	duration_counter = 0U;
-	current_note_idx = 0U;
 	looping = loop;
 	playing = true;
 
 	uint32_t effective_bpm = (uint32_t)song->song_bpm * bpm_scaler;
-	if (effective_bpm > BPM_MAX) {
-		effective_bpm = BPM_MAX;
-	}
+	
 	uint32_t unit_ms = MyMUSIC_bpm_to_time_unit_ms((uint16_t)effective_bpm);
 	if (unit_ms == 0U) {
 		unit_ms = 1U;
@@ -137,6 +247,11 @@ void MyMUSIC_play_song(const MyMUSIC_song_t *song, uint8_t bpm_scaler, bool loop
 	MyTIMER_init_match(timer, MYTIMER_MATCH_0, unit_ms - 1U,
 	                   MYTIMER_GENERATE_INTERRUPT | MYTIMER_RESET_AFTER);
 
-	play_current_chunk();
+	for (uint32_t i = 0U; i < MYMUSIC_MAX_TRACKS; i++) {
+		if (!song_tracks[i].finished) {
+			play_track_chunk(&song_tracks[i]);
+		}
+	}
+
 	MyTIMER_start(timer);
 }

@@ -1,8 +1,10 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
+#include "MyAUDIO.h"
 
 #define MIDI_MAX 127
+#define MYMUSIC_MAX_TRACKS 4
 
 typedef struct {
 	uint8_t midi_note;
@@ -10,9 +12,15 @@ typedef struct {
 } MyMUSIC_chunk_t;
 
 typedef struct {
+	const MyAUDIO_samples_buffer_t *track_samples;
+	const MyMUSIC_chunk_t *chunks;
+	uint32_t track_len;
+} MyMUSIC_track_t;
+
+typedef struct {
     uint32_t song_len;
     uint16_t song_bpm;
-    const MyMUSIC_chunk_t *song;
+    const MyMUSIC_track_t tracks[MYMUSIC_MAX_TRACKS];
 } MyMUSIC_song_t;
 
 static const uint16_t midi_to_hz[128] = {

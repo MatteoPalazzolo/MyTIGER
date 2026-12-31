@@ -24,6 +24,8 @@
 #include <stdint.h>
 #include "LPC17xx.h"
 
+#include "MyCOMMON.h" // Definizione del divider
+
 /*
 //-------- <<< Use Configuration Wizard in Context Menu >>> ------------------
 */
@@ -285,7 +287,9 @@
 #define PLL0CFG_Val           0x00050063
 #define PLL1_SETUP            1
 #define PLL1CFG_Val           0x00000023
-#define CCLKCFG_Val           0x00000003
+#ifndef CCLKCFG_Val
+#define CCLKCFG_Val			  0x00000003
+#endif
 #define USBCLKCFG_Val         0x00000000
 #define PCLKSEL0_Val          0x00000000
 #define PCLKSEL1_Val          0x00000000

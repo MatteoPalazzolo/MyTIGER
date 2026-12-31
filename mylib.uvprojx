@@ -395,6 +395,21 @@
               <FileType>5</FileType>
               <FilePath>.\Source\Assets\assets_songs.h</FilePath>
             </File>
+            <File>
+              <FileName>jingle_bells.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\jingle_bells.h</FilePath>
+            </File>
+            <File>
+              <FileName>megalovania.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\megalovania.h</FilePath>
+            </File>
+            <File>
+              <FileName>supermario_medley.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\supermario_medley.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -460,11 +475,6 @@
         <Group>
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
-            <File>
-              <FileName>lib_mybutton.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
-            </File>
             <File>
               <FileName>MyBUTTON.h</FileName>
               <FileType>5</FileType>
@@ -1198,7 +1208,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>1</Optim>
+            <Optim>4</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>0</OneElfS>
@@ -1278,6 +1288,21 @@
               <FileType>5</FileType>
               <FilePath>.\Source\Assets\assets_songs.h</FilePath>
             </File>
+            <File>
+              <FileName>jingle_bells.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\jingle_bells.h</FilePath>
+            </File>
+            <File>
+              <FileName>megalovania.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\megalovania.h</FilePath>
+            </File>
+            <File>
+              <FileName>supermario_medley.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\Assets\supermario_medley.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1343,11 +1368,6 @@
         <Group>
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
-            <File>
-              <FileName>lib_mybutton.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
-            </File>
             <File>
               <FileName>MyBUTTON.h</FileName>
               <FileType>5</FileType>

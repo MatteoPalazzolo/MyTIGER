@@ -3,8 +3,14 @@
 #include <stddef.h>
 #include "LPC17xx.h"
 
-// Clock = 100MHz
-#define SystemCoreClock 100000000
+#ifdef SIMULATOR
+#define CLOCK_DIVIDER 32UL
+#define CCLKCFG_Val (64UL-1UL)
+#else
+#define CLOCK_DIVIDER 4UL
+#endif
+
+#define SystemCoreClock (400000000/CLOCK_DIVIDER)
 
 typedef void (*void_callback_t)(void);
 

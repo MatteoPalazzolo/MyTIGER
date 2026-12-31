@@ -17,7 +17,7 @@ void __aeabi_assert(const char *expr, const char *file, int line) {
 #include "MyDRIVER.h"
 #include "MyENGINE.h"
 #include "MyCOLLIDER_test_suite.h"
-#include "assets_songs.h"
+#include "megalovania.h"
 
 #ifdef SIMULATOR
 extern uint8_t ScaleFlag; // <- ScaleFlag needs to visible in order for the emulator to find the symbol (can be placed also inside system_LPC17xx.h but since it is RO, it needs more work)
@@ -80,9 +80,7 @@ int main (void) {
 	// UI_RunTestSuite();
 	
 	MyMUSIC_init();
-	MyMUSIC_play_song(&songtitle_jinglebells, 4, true);
-	
-	
+	MyMUSIC_play_song(&SONGASSETS_megalovania, 2, true);
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material
@@ -132,6 +130,6 @@ int main (void) {
 		__ASM("wfi");
 	}
 	*/
-	while (1) {__NOP();};
+	while (1) {__ASM("wfi");};
 }
 

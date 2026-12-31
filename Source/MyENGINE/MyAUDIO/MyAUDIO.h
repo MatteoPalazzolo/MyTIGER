@@ -2,9 +2,18 @@
 #include "MyCOMMON.h"
 #include <stdbool.h>
 
+#ifndef MYAUDIO_SIM_SPEAKER_SAMPLES
+		#define MYAUDIO_SIM_SPEAKER_SAMPLES 32U // Deve essere uguale al valore impostato nel simulatore
+	#endif
+
+	#ifndef MYAUDIO_SIM_REF_FREQ_HZ
+		#define MYAUDIO_SIM_REF_FREQ_HZ 440U
+#endif
+
 #define MYAUDIO_TARGET_SAMPLE_RATE_HZ        16000U
 #define MYAUDIO_RIT_SAMPLE_PERIOD_MULTIPLIER 1U
-#define MYAUDIO_SAMPLES_SIZE 256
+#define MYAUDIO_SAMPLES_SIZE 256U
+#define MYAUDIO_SAMPLES_SCALING 256U
 
 typedef enum {
 	MYAUDIO_CHANNEL_0,
@@ -15,8 +24,7 @@ typedef enum {
 } MyAUDIO_channel_id_t;
 
 typedef struct {
-	uint32_t phase;
-	uint32_t phase_inc;
+	uint32_t phase_increment;
 	bool loop;
 } MyAUDIO_channel_config_t;
 
@@ -37,4 +45,4 @@ MyLIB_err_t MyAUDIO_configure_channel(MyAUDIO_channel_handle_t *handle, MyAUDIO_
 MyLIB_err_t MyAUDIO_set_channel_samples(MyAUDIO_channel_handle_t *handle, MyAUDIO_samples_buffer_t *samples);
 MyLIB_err_t MyAUDIO_set_channel_enabled(MyAUDIO_channel_handle_t *handle, bool value);
 
-uint32_t MyAUDIO_freq_to_phase_inc(uint32_t freq_hz);
+uint32_t MyAUDIO_freq_to_phase_increment(uint32_t freq_hz);
