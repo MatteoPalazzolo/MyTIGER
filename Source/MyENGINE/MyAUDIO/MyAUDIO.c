@@ -123,26 +123,14 @@ static void _MyAUDIO_update_sim_rit(void) {
 	if (max_phase_inc == 0U) {
 		return;
 	}
-
-	uint64_t num = (uint64_t)SystemCoreClock * (uint64_t)MYAUDIO_SAMPLES_SCALING;
-	uint64_t den = (uint64_t)max_phase_inc * (uint64_t)MYAUDIO_ACTIVE_SAMPLE_RATE;
-	uint64_t step64 = (num + (den / 2U)) / den;
-
-	uint32_t step_period = (step64 == 0U) ? 1U :
-	                       ((step64 > 0xFFFFFFFFULL) ? 0xFFFFFFFFU : (uint32_t)step64);
-
-	if (step_period != sim_last_period) {
-		uint64_t scale = ((uint64_t)step_period * (uint64_t)MYAUDIO_ACTIVE_SAMPLE_RATE * 65536ULL
-		                  + (uint64_t)(SystemCoreClock / 2U)) / (uint64_t)SystemCoreClock;
-		uint32_t scale_q16 = (scale > 0xFFFFFFFFULL) ? 0xFFFFFFFFU : (uint32_t)scale;
-
-		MyRIT_stop();
-		sim_step_scale_q16 = scale_q16;
-		sim_last_period = step_period;
-		MyRIT_set_match_safe(step_period, 0U);
-		MyRIT_reset();
-		MyRIT_start();
-	}
+	
+	uint64_t step64 = ((uint64_t)SystemCoreClock * (uint64_t)MYAUDIO_SAMPLES_SCALING)
+                  / ((uint64_t)MYAUDIO_ACTIVE_SAMPLE_RATE * (uint64_t)max_phase_inc);
+	
+	MyRIT_stop();
+	MyRIT_set_match_safe((uint32_t)step64, 0U);
+	MyRIT_reset();
+	MyRIT_start();
 }
 #endif
 	
