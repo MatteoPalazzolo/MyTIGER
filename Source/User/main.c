@@ -67,5 +67,6 @@ int main (void) {
 	MyBUTTON_debounce_set_callback(debouce_handle, MYBUTTON_INTERRUPT_ON_RELEASED, on_released);
 	
 	while (1) {__ASM("wfi");};
+	
 }
 

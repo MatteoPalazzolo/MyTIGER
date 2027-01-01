@@ -19,7 +19,7 @@ struct audio_channel_ctx {
 	
 	uint8_t volume;
 	uint32_t phase;
-	MyAUDIO_samples_buffer_t *samples;
+	const MyAUDIO_samples_buffer_t *samples;
 	MyAUDIO_channel_config_t config;
 };
 
@@ -225,7 +225,7 @@ MyLIB_err_t MyAUDIO_configure_channel(MyAUDIO_channel_handle_t *handle, MyAUDIO_
 	return MYLIB_OK;
 }
 
-MyLIB_err_t MyAUDIO_set_channel_samples(MyAUDIO_channel_handle_t *handle, MyAUDIO_samples_buffer_t *samples) {
+MyLIB_err_t MyAUDIO_set_channel_samples(MyAUDIO_channel_handle_t *handle, const MyAUDIO_samples_buffer_t *samples) {
 	if ((handle == NULL) || (samples == NULL)) {
 		return MYLIB_ERR_INVALID_ARG;
 	}

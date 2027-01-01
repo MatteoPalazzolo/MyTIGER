@@ -48,7 +48,7 @@ MyLIB_err_t MyAUDIO_init(MyAUDIO_mode_t mode);
 MyAUDIO_channel_handle_t *MyAUDIO_get_channel_handle(MyAUDIO_channel_id_t channel_id);
 
 MyLIB_err_t MyAUDIO_configure_channel(MyAUDIO_channel_handle_t *handle, MyAUDIO_channel_config_t config);
-MyLIB_err_t MyAUDIO_set_channel_samples(MyAUDIO_channel_handle_t *handle, MyAUDIO_samples_buffer_t *samples);
+MyLIB_err_t MyAUDIO_set_channel_samples(MyAUDIO_channel_handle_t *handle, const MyAUDIO_samples_buffer_t *samples);
 MyLIB_err_t MyAUDIO_set_channel_enabled(MyAUDIO_channel_handle_t *handle, bool value);
 MyLIB_err_t MyAUDIO_set_channel_volume(MyAUDIO_channel_handle_t *handle, uint8_t volume);
 
