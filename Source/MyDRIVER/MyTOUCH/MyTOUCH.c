@@ -1,5 +1,6 @@
 #include "MyTOUCH.h"
 #include "TouchPanel.h"
+#include <stddef.h>
 
 struct touchpanel_ctx {
 	bool initialized;

@@ -1,3 +1,7 @@
+/* NOTES
+ * - MyTOUCH_get_screen_coordinate ritorna occasionalmente (0,0) qualche volta
+*/
+
 #pragma once
 #include "MyENGINE_types.h"
 #include "TouchPanel.h"

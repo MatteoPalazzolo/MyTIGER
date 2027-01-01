@@ -1,4 +1,3 @@
-#if 0
 /****************************************Copyright (c)****************************************************
 **                                      
 **                                 http://www.powermcu.com
@@ -280,23 +279,29 @@ void TP_DrawPoint_Magnifier(Coordinate * display)
 * Attention		 : None
 *******************************************************************************/
 void DrawCross(uint16_t Xpos,uint16_t Ypos)
-{
-  MyLCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0xffff);
-  MyLCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0xffff);
-  MyLCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0xffff);
-  MyLCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0xffff);
+{ 
+	
+  MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
+
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos,Xpos-2,Ypos,0xffff);	
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos,Xpos-2,Ypos,0xffff);
+  MyGRAPHICS_draw_line(lcd,Xpos+2,Ypos,Xpos+15,Ypos,0xffff);
+  MyGRAPHICS_draw_line(lcd,Xpos,Ypos-15,Xpos,Ypos-2,0xffff);
+  MyGRAPHICS_draw_line(lcd,Xpos,Ypos+2,Xpos,Ypos+15,0xffff);
   
-  MyLCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(184,158,131));
-  MyLCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(184,158,131));
 
-  MyLCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(184,158,131));
-  MyLCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(184,158,131));
 
-  MyLCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
-  MyLCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(184,158,131));
 
-  MyLCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(184,158,131));
-  MyLCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(184,158,131));	  	
+  MyGRAPHICS_draw_line(lcd,Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(184,158,131));
+  MyGRAPHICS_draw_line(lcd,Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(184,158,131));	
+  
+  MyGRAPHICS_target_release(&lcd);  	
 }
 
 /*******************************************************************************
@@ -310,22 +315,26 @@ void DrawCross(uint16_t Xpos,uint16_t Ypos)
 *******************************************************************************/
 void DeleteCross(uint16_t Xpos,uint16_t Ypos)
 {
-  MyLCD_DrawLine(Xpos-15,Ypos,Xpos-2,Ypos,0x0000);
-  MyLCD_DrawLine(Xpos+2,Ypos,Xpos+15,Ypos,0x0000);
-  MyLCD_DrawLine(Xpos,Ypos-15,Xpos,Ypos-2,0x0000);
-  MyLCD_DrawLine(Xpos,Ypos+2,Xpos,Ypos+15,0x0000);
+  MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
+	
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos,Xpos-2,Ypos,0x0000);
+  MyGRAPHICS_draw_line(lcd,Xpos+2,Ypos,Xpos+15,Ypos,0x0000);
+  MyGRAPHICS_draw_line(lcd,Xpos,Ypos-15,Xpos,Ypos-2,0x0000);
+  MyGRAPHICS_draw_line(lcd,Xpos,Ypos+2,Xpos,Ypos+15,0x0000);
   
-  MyLCD_DrawLine(Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(0,0,0));
-  MyLCD_DrawLine(Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos+15,Xpos-7,Ypos+15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos+7,Xpos-15,Ypos+15,RGB565CONVERT(0,0,0));
 
-  MyLCD_DrawLine(Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(0,0,0));
-  MyLCD_DrawLine(Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos-15,Xpos-7,Ypos-15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos-15,Ypos-7,Xpos-15,Ypos-15,RGB565CONVERT(0,0,0));
 
-  MyLCD_DrawLine(Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
-  MyLCD_DrawLine(Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos+7,Ypos+15,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos+15,Ypos+7,Xpos+15,Ypos+15,RGB565CONVERT(0,0,0));
 
-  MyLCD_DrawLine(Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(0,0,0));
-  MyLCD_DrawLine(Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(0,0,0));	  	
+  MyGRAPHICS_draw_line(lcd,Xpos+7,Ypos-15,Xpos+15,Ypos-15,RGB565CONVERT(0,0,0));
+  MyGRAPHICS_draw_line(lcd,Xpos+15,Ypos-15,Xpos+15,Ypos-7,RGB565CONVERT(0,0,0));	  	
+  
+  MyGRAPHICS_target_release(&lcd);  
 }
 
 /*******************************************************************************
@@ -497,8 +506,12 @@ void TouchPanel_Calibrate(void)
   uint8_t i;
   Coordinate * Ptr;
 
-  MyGRAPHICS_clear_screen(MYGRAPHICS_COLOR_BLACK);
+  MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
+  MyGRAPHICS_clear(lcd, MYGRAPHICS_COLOR_BLACK);
+  /* TODO
   MyGRAPHICS_draw_text_wrap(10,10, "Touch crosshair to calibrate", 0xffff, MYGRAPHICS_COLOR_WHITE); 
+  */
+  MyGRAPHICS_target_release(&lcd);
 	
   for(i=0;i<3;i++)
   {     
@@ -523,4 +536,3 @@ void TouchPanel_Calibrate(void)
 /*********************************************************************************************************
       END FILE
 *********************************************************************************************************/
-#endif
