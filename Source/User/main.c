@@ -1,6 +1,7 @@
 #include "LPC17xx.h"
 #include <stdio.h>
 #include <assert.h>
+#include "MyTOUCH.h"
 
 int fputc(int ch, FILE *f) {
     (void)f;
@@ -83,23 +84,6 @@ int main (void) {
 	// MyTIMER_set_match(MyTIMER_T0, MyTIMER_MR0,  150 /*150ms*/, MyTIMER_MODE_INT, on_t0_150ms);
 	// MyTIMER_set_match(MyTIMER_T0, MyTIMER_MR1,  300 /*300ms*/, MyTIMER_MODE_INT | MyTIMER_MODE_RESET | MyTIMER_MODE_STOP, on_t0_300ms);
 	// MyTIMER_set_match(MyTIMER_T1, MyTIMER_MR0, 2000 /*  2s */, MyTIMER_MODE_INT | MyTIMER_MODE_RESET | MyTIMER_MODE_STOP, commit_world);
-	
-	// MyGRAPHICS_run_test_suite();
-	
-	// MyMUSIC_init();
-	// MyMUSIC_play_song(&songtitle_super_mario, 2, true);
-	
-	// MyGRAPHICS_run_test_suite();
-	
-	/*
-	MyGRAPHICS_target_t lcd = MyGRAPHICS_target_acquire_lcd();
-	MyGRAPHICS_draw_rect(lcd, 10, 10, 50, 20, MYGRAPHICS_COLOR_GREEN);
-	
-	MyGRAPHICS_target_t surf1 = MyGRAPHICS_target_create_surface(test_target_buffer, 24, 48, 24);
-	MyGRAPHICS_draw_rect(surf1, 4, 0, 20, 48, MYGRAPHICS_COLOR_RED);
-	
-	MyGRAPHICS_draw_sprite(lcd, 50, 50, 24, 48, test_target_buffer, 24);
-	*/
 	
 	/* NOTES:
 	 * - DRAWABLE feels like a material
@@ -195,7 +179,15 @@ int main (void) {
 	MyBUTTON_debounce_set_callback(handle, MYBUTTON_INTERRUPT_ON_RELEASED, NULL);
 	#endif
 
-	
+	#if 0
+	MyTOUCH_handle_t *touch_handle = MyTOUCH_get_handle();
+	while (1) {
+		if (MyTOUCH_is_pressed(touch_handle)) {
+			vec2_uint16_t press_vec = MyTOUCH_get_screen_coordinate(touch_handle);
+			printf("(%i, %i)\n", press_vec.x, press_vec.y);
+		}
+	}
+	#endif
 }
 
 	

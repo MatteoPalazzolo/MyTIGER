@@ -645,6 +645,11 @@
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyTOUCH\TouchPanel.h</FilePath>
             </File>
+            <File>
+              <FileName>MyTOUCH.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyTOUCH\MyTOUCH.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1522,6 +1527,11 @@
               <FileName>TouchPanel.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyTOUCH\TouchPanel.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyTOUCH.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyTOUCH\MyTOUCH.c</FilePath>
             </File>
           </Files>
         </Group>
