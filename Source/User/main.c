@@ -91,7 +91,7 @@ int main (void) {
 	 * - OBJECT looks good
 	 */
 	
-	#if 0
+	#ifdef NODEF_RENDERING_TEST
 	MyOBJECT_handle_t player = NULL;
 	{
 		MyDRAWABLE_drawable_t sprite = MyDRAWABLE_create_color(MYGRAPHICS_COLOR_BLUE, 2);
@@ -163,7 +163,7 @@ int main (void) {
 	}
 	#endif
 	
-	#if 0
+	#ifdef NODEF_MYKNOB_EXAMPLE
 	MyKNOB_handle_t *knob_handle = MyKNOB_get_handle();
 	while (1) {
 		MyKNOB_state_t state = MyKNOB_get_state(knob_handle);
@@ -171,7 +171,7 @@ int main (void) {
 	};
 	#endif
 	
-	#if 0
+	#ifdef NODEF_MYBUTTON_EXAMPLE
 	MyBUTTON_debounce_set_global_timer(MyTIMER_get_handle(MYTIMER_ID_1), 10);
 	MyBUTTON_debounce_handle_t *handle = MyBUTTON_debounce_create(MyBUTTON_get_handle(MYBUTTON_KEY1));
 	
@@ -179,7 +179,7 @@ int main (void) {
 	MyBUTTON_debounce_set_callback(handle, MYBUTTON_INTERRUPT_ON_RELEASED, NULL);
 	#endif
 
-	#if 0
+	#ifdef NODEF_MYTOUCH_EXAMPLE
 	MyTOUCH_handle_t *touch_handle = MyTOUCH_get_handle();
 	while (1) {
 		if (MyTOUCH_is_pressed(touch_handle)) {
