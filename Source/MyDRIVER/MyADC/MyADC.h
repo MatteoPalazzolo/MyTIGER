@@ -3,6 +3,9 @@
 #include "MyCOMMON.h"
 #include <stdbool.h>
 
+#define MYADC_MIN_VALUE 0
+#define MYADC_MAX_VALUE (1 << 12)
+
 typedef enum {
 	MYADC_CHANNEL_0 = 0,
 	MYADC_CHANNEL_1,

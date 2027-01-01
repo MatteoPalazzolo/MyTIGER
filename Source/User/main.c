@@ -1,6 +1,7 @@
 #include "LPC17xx.h"
 #include <stdio.h>
 #include <assert.h>
+#include "MyKNOB.h"
 
 int fputc(int ch, FILE *f) {
     (void)f;
@@ -40,9 +41,17 @@ static void s_start_next_frame(void) {
 	s_next_frame = true;
 }
 
+static void pressed_callback() {
+	printf("pressed\n");
+}
+static void released_callback() {
+	printf("released\n");
+}
+
 int main (void) {
 
 	SystemInit();
+	#if 0
 	MyENGINE_init();
 	
 	// MySYSTICK_wait(1000, MYSYSTICK_MS_TIMESCALE);
@@ -177,6 +186,12 @@ int main (void) {
 		// __ASM("wfi");
 		
 	}
+	#endif
 	
+	MyKNOB_handle_t *knob_handle = MyKNOB_get_handle();
+	while (1) {
+		MyKNOB_state_t state = MyKNOB_get_state(knob_handle);
+		printf("value: %i | normalized: %i | new: %i\n", state.value, state.normalized_value, state.changed);
+	};
 }
 
