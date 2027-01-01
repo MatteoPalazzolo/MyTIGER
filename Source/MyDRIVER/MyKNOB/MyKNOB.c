@@ -12,9 +12,9 @@ static struct knob_ctx knob = {
 
 MyKNOB_handle_t *MyKNOB_get_handle(void) {
 	if (!knob.initialized) {
-		if (MyADC_init(MyADC_FULL, MyADC_CHANNEL_INTERRUPT) == MYLIB_OK) {
+		if (MyADC_init(MYADC_DIVIDER_FULL, MYADC_INTERRUPT_MODE_CHANNEL) == MYLIB_OK) {
 			MyADC_start();
-			knob.channel_handle = MyADC_get_channel_handle(ADC_CHANNEL_5);
+			knob.channel_handle = MyADC_get_channel_handle(MYADC_CHANNEL_5);
 			MyADC_enable_channel(knob.channel_handle);
 			MyADC_disable_channel_interrupt(knob.channel_handle);
 			return &(knob);
@@ -26,9 +26,9 @@ MyKNOB_handle_t *MyKNOB_get_handle(void) {
 
 MyKNOB_state_t MyKNOB_get_state(MyKNOB_handle_t *handle) {
 	MyADC_read_result_t res = MyADC_read_channel(handle->channel_handle);
-	int16_t normalized_value = (int16_t)res.value - (MYADC_MAX_VALUE/2);
+	int16_t centered_value = (int16_t)res.value - (MYADC_MAX_VALUE/2);
 	return (MyKNOB_state_t){
 		.value = res.value,
-		.normalized_value = normalized_value
+		.centered_value = centered_value
 	};
 }

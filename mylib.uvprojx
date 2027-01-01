@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>NDEBUG</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLCD;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyGRAPHICS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
+              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyKNOB;.\Source\MyDRIVER\MyLCD;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyGRAPHICS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -461,9 +461,19 @@
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
             <File>
-              <FileName>lib_mybutton.c</FileName>
+              <FileName>MyBUTTON_debounce.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.c</FilePath>
             </File>
             <File>
               <FileName>MyBUTTON.h</FileName>
@@ -499,6 +509,21 @@
               <FileName>MyJOYSTICK.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyJOYSTICK\MyJOYSTICK.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyKNOB</GroupName>
+          <Files>
+            <File>
+              <FileName>MyKNOB.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyKNOB.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -736,6 +761,11 @@
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_surface.h</FilePath>
             </File>
             <File>
+              <FileName>MyGRAPHICS_test_suite.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
+            </File>
+            <File>
               <FileName>MyGRAPHICS.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.c</FilePath>
@@ -744,11 +774,6 @@
               <FileName>MyGRAPHICS.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.h</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_test_suite.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1194,7 +1219,7 @@
               <MiscControls></MiscControls>
               <Define>SIMULATOR</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyLCD;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyGRAPHICS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
+              <IncludePath>.\Source;.\Source\Assets;.\Source\CMSIS_core;.\Source\MyDRIVER;.\Source\MyDRIVER\MyADC;.\Source\MyDRIVER\MyBUTTON;.\Source\MyDRIVER\MyDAC;.\Source\MyDRIVER\MyJOYSTICK;.\Source\MyDRIVER\MyKNOB;.\Source\MyDRIVER\MyLCD;.\Source\MyDRIVER\MyLED;.\Source\MyDRIVER\MyRIT;.\Source\MyDRIVER\MySYSTICK;.\Source\MyDRIVER\MyTIMER;.\Source\MyDRIVER\MyTOUCH;.\Source\MyENGINE;.\Source\MyENGINE\MyAUDIO;.\Source\MyENGINE\MyCOLLISIONS;.\Source\MyENGINE\MyGRAPHICS;.\Source\MyENGINE\MyOBJECT;.\Source\MyENGINE\MyRENDERING;.\Source\MyENGINE\MyTIME;.\Source\MyENGINE\MyUTILS;.\Source\System;.\Source\User</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -1314,9 +1339,19 @@
           <GroupName>MyDRIVER/MyBUTTON</GroupName>
           <Files>
             <File>
-              <FileName>lib_mybutton.c</FileName>
+              <FileName>MyBUTTON_debounce.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\Source\MyDRIVER\MyBUTTON\lib_mybutton.c</FilePath>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON_debounce.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON_debounce.h</FilePath>
+            </File>
+            <File>
+              <FileName>MyBUTTON.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyBUTTON\MyBUTTON.c</FilePath>
             </File>
             <File>
               <FileName>MyBUTTON.h</FileName>
@@ -1352,6 +1387,21 @@
               <FileName>MyJOYSTICK.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyDRIVER\MyJOYSTICK\MyJOYSTICK.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MyDRIVER/MyKNOB</GroupName>
+          <Files>
+            <File>
+              <FileName>MyKNOB.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.c</FilePath>
+            </File>
+            <File>
+              <FileName>MyKNOB.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Source\MyDRIVER\MyKNOB\MyKNOB.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -1589,6 +1639,11 @@
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_surface.h</FilePath>
             </File>
             <File>
+              <FileName>MyGRAPHICS_test_suite.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
+            </File>
+            <File>
               <FileName>MyGRAPHICS.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.c</FilePath>
@@ -1597,11 +1652,6 @@
               <FileName>MyGRAPHICS.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS.h</FilePath>
-            </File>
-            <File>
-              <FileName>MyGRAPHICS_test_suite.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\Source\MyENGINE\MyGRAPHICS\MyGRAPHICS_test_suite.c</FilePath>
             </File>
           </Files>
         </Group>
